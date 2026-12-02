@@ -64,6 +64,8 @@ namespace ContinuousPurchaseAdapterTests {
  public class Wharf:Payable {public List<object> _availableParts;public bool _boatLaunched;}
  public class PayableComponent:Payable {public Component _owner;}
  public class FireTower:Component {} public class Shipyard:Component {} public class PayableFishingRod:Component {}
+ public class AnubisStatue:Payable {}
+ public class BataBull:Component {} public class DuatKeyPayable:Component {} public class PillarOfTheDead:Component {} public class PlayerCargoCollector:Component {} public class SphinxPlinth:Component {}
  public class PayableUpgrade:Payable {public object[] passengerUpgrades;}
  public class Player:NativeObject {public enum ActionState {Idle,Run}public ActionState actionState;public NativeObject passenger;public Transform transform=new();public Payable selectedPayable;}
  public class PayablesManager:NativeObject {
@@ -147,6 +149,12 @@ namespace ContinuousPurchaseAdapterTests {
    Check(new PayableForge{side=Side.Left},player,false,"左侧铁匠铺没有护甲预制体时不得自动付款");
    Check(new PayableForge{side=Side.Left,armorPrefab=new NativeObject{Alive=false}},player,false,"左侧铁匠铺护甲预制体失效时不得自动付款");
    Check(new PayableComponent{_owner=new PayableFishingRod()},player,false,"钓鱼组件不得被通用PayableComponent自动接管");
+   Check(new AnubisStatue(),player,false,"阿努比斯任务神像不得自动连投");
+   foreach(var owner in new Component[]{new BataBull(),new DuatKeyPayable(),new PillarOfTheDead(),new PlayerCargoCollector(),new SphinxPlinth()}){
+    var quest=new PayableComponent{_owner=owner};
+    Check(quest,player,false,"法老任务交互不得自动连投: "+owner.GetType().Name);
+    Expect(Probe.Continue(quest,player),false,"法老任务交互不得进入续投: "+owner.GetType().Name);
+   }
    Check(new PayableComponent{_owner=new UnrelatedComponent()},player,false,"未知支付组件所有者不得自动接管");
    Check(new PayableComponent(),player,false,"缺少所有者的支付组件不得自动接管");
    Check(new PayableComponent{_owner=new FireTower{Alive=false}},player,false,"火焰塔所有者失效时不得自动付款");

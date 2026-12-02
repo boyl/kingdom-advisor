@@ -40,6 +40,35 @@ namespace KingdomAdvisor
             return "特殊改造  "+target.Name+"："+target.Description+" "+requirement;
         }
         public static readonly Entry[] Entries = {
+            new Entry("camel","骆驼","法老之地坐骑，具有吐唾沫能力。","更换坐骑会影响法老旗帜的效果；费用、耐力和冷却以当前游戏为准。","坐骑"),
+            new Entry("crocodile","鳄鱼","法老之地的攻击型坐骑。","更换坐骑会影响法老旗帜的效果；费用、耐力和冷却以当前游戏为准。","坐骑"),
+            new Entry("blackcat","大黑猫","法老之地坐骑，具有加速能力。","更换坐骑会影响法老旗帜的效果；费用、耐力和冷却以当前游戏为准。","坐骑"),
+            new Entry("scarab","圣甲虫","法老之地坐骑，具有产生金币的能力。","更换坐骑会影响法老旗帜的效果；费用、耐力和冷却以当前游戏为准。","坐骑"),
+            new Entry("scorpion","巨蝎","法老之地坐骑，具有跃击能力。","更换坐骑会影响法老旗帜的效果；费用、耐力和冷却以当前游戏为准。","坐骑"),
+            new Entry("egyptchariot","埃及战车","法老之地战车坐骑，具有加速能力。","更换坐骑会影响法老旗帜的效果；费用、耐力和冷却以当前游戏为准。","坐骑"),
+            new Entry("skeletonhorse","骷髅马","法老之地的骷髅马坐骑；耐力与当前状态见坐骑面板。","更换坐骑会影响法老旗帜的效果；费用、耐力和冷却以当前游戏为准。","坐骑"),
+            new Entry("anubisstatue","阿努比斯神像","法老之地阿努比斯相关的神像交互，区别于普通兵种增益雕像。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("apeshcave","阿佩什任务神像","法老之地与阿佩什及山洞事件关联的任务设施。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("batapillar","巴塔围栏设施","法老之地巴塔任务中的围栏修建交互；不是普通王国城墙。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("duatkey","杜阿特符号机关","杜阿特谜题的符号交互机关，与线索石上的符号相关。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("duatpuzzle","杜阿特谜题神像","法老之地杜阿特符号谜题的主体设施。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("duatstone","杜阿特线索石","带有杜阿特谜题符号的线索石；不是采石场。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("sphinxplinth","斯芬克斯供品台","斯芬克斯谜题中放置或取回任务供品的交互台。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("sphinxpuzzle","斯芬克斯谜题遗址","法老之地斯芬克斯谜题的主体遗址。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("osirisaltar","伊西斯与奥西里斯祭坛","法老之地伊西斯与奥西里斯任务的供品收集设施。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("rasite","拉神任务遗址","法老之地拉神相关的任务设施，部分交互受到时机条件限制。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("deadpage","亡者之书残页","可携带的亡者之书任务残页，交付到对应任务设施。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("deadpillar","亡者之书石柱","收集亡者之书残页的交互设施。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("sobekaltar","索贝克祭坛","法老之地索贝克任务的建造与奖励设施。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("egyptbanner","法老编队旗帜","用于招集或解散部队；神器影响随行兵种，坐骑影响旗帜效果。","装备的神器会影响法老旗帜招集的部队；具体组合效果以当前游戏为准。","特殊"),
+            new Entry("staffra","拉神之杖","法老之地神器，使用太阳力量对抗贪婪生物。","装备的神器会影响法老旗帜招集的部队；具体组合效果以当前游戏为准。","特殊"),
+            new Entry("bookdead","亡者之书","法老之地君主神器，与亡者之书残页任务相关。","装备的神器会影响法老旗帜招集的部队；具体组合效果以当前游戏为准。","特殊"),
+            new Entry("flailanubis","阿努比斯连枷","法老之地阿努比斯相关的君主神器。","装备的神器会影响法老旗帜招集的部队；具体组合效果以当前游戏为准。","特殊"),
+            new Entry("scepterkhonsu","孔苏权杖","法老之地孔苏相关的君主神器。","装备的神器会影响法老旗帜招集的部队；具体组合效果以当前游戏为准。","特殊"),
+            new Entry("hermitdemolisher","拆除隐士","法老之地的拆除隐士，提供符合条件的建筑拆除交互。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
+            new Entry("javelinshop","标枪商店","出售供平民装备的标枪，用于招募标枪兵。","购买工具后仍需要可用平民；现有标枪兵数量单独统计。","人口"),
+            new Entry("artisan","工匠小屋","法老之地的工匠商店，可查看当前商品库存与费用。","具体商品和用途以当前游戏提示为准。","经济"),
+            new Entry("statuejavelin","标枪兵雕像","法老之地的标枪兵增益雕像；具体增益以游戏提示为准。","按当前任务提示操作；费用、解锁条件和任务结果以游戏为准。","特殊"),
             new Entry("hermitfire","火焰隐士","将满足条件的弓箭塔改造成火焰塔。","改造后需要操作工匠。","特殊"),
             new Entry("hermitknight","军队招募隐士","将满足条件的弓箭塔改造成额外军队招募塔。","增加招募入口，不会直接增加人口或自动晋升。","特殊"),
             new Entry("hermitbaker","面包／酿造隐士","将满足条件的弓箭塔改造成吸引游民的面包或酿造设施。","需要购买消耗品；留意游民是否真正完成招募。","特殊"),
@@ -189,6 +218,20 @@ namespace KingdomAdvisor
         public static string Clean(string raw) => (raw ?? "").Replace("(Clone)","").Replace("_undeveloped"," · 未建造").Replace("_Wood"," · 木制").Replace("_Stone"," · 石制").Replace("_Iron"," · 铁制");
         // 经资源GameObject和原生组件核对的专用身份；通用Payable不在此表中。
         private static readonly Dictionary<string,string> structureTypes=new(StringComparer.Ordinal) {
+            {"AnubisStatue","anubisstatue"},
+            {"ApeshCave","apeshcave"},
+            {"BataPillar","batapillar"},
+            {"BataUnbuiltPillar","batapillar"},
+            {"DuatKeyPayable","duatkey"},
+            {"DuatKeyPuzzleController","duatpuzzle"},
+            {"DuatStone","duatstone"},
+            {"SphinxPlinth","sphinxplinth"},
+            {"SphinxPuzzleController","sphinxpuzzle"},
+            {"OsirisIsisAltar","osirisaltar"},
+            {"RaSiteUpdateLandData","rasite"},
+            {"PageOfTheDeadPickup","deadpage"},
+            {"PillarOfTheDead","deadpillar"},
+            {"SobekAlter","sobekaltar"},
             {"MtOlympusGates","olympusgates"},
             {"ChariotPuzzlePillar","chariotpuzzle"},{"BunnyStatue","bunnystatue"},{"EggMound","eggmound"},
             {"GreedGolem","greedgolem"},{"PushableStatue","pushablestatue"},
@@ -251,6 +294,19 @@ namespace KingdomAdvisor
             {"Athena_Farmhouse2_greece","athenafarm"},
             {"Athena_Persephone_Cage_greece","persephonecage"},
             {"Athena_Tree_Greece","appletree"},
+            {"Sobek_Altar_Unraised","sobekaltar"},
+            {"Sobek_Altar_Unraised_v2","sobekaltar"},
+            {"Sobek_Altar_Unraised_v3","sobekaltar"},
+            {"Sobek_Altar_Raised","sobekaltar"},
+            {"Sobek_Altar_Raised_v2","sobekaltar"},
+            {"Sobek_Altar_Raised_v3","sobekaltar"},
+            {"Tower_upgrade_Bread_egypt","baker"},
+            {"Tower_upgrade_Fire_egypt","firetower"},
+            {"ShopJavelin_egypt","javelinshop"},
+            {"ArtisansHut_egypt","artisan"},
+            {"Anubis_Statue","anubisstatue"},
+            {"RaSite_Object","rasite"},
+            {"RaSiteObject","rasite"},
             {"BBB","formationbanner"},
             {"Buyback tent","buyback"},
             {"FishingRod","fishingrod"},
@@ -319,6 +375,15 @@ namespace KingdomAdvisor
             {"puzzle_Hel_statue_norselands","hel"},
             {"water_statues","heimdallpuzzle"},
         };
+        public static readonly string[] OptionalStructureTypes={"AnubisStatue","ApeshCave","BataPillar","BataUnbuiltPillar","DuatKeyPayable","DuatKeyPuzzleController","DuatStone","SphinxPlinth","SphinxPuzzleController","OsirisIsisAltar","RaSiteUpdateLandData","PageOfTheDeadPickup","PillarOfTheDead","SobekAlter"};
+        // 新内容只接受真实组件、枚举或已核实的完整预制体名，不能靠名称子串猜身份。
+        private static readonly HashSet<string> pharaohKeys=new HashSet<string>(OptionalStructureTypes.Select(type=>structureTypes[type]).Concat(new[]{"camel","crocodile","blackcat","scarab","scorpion","egyptchariot","skeletonhorse","staffra","bookdead","flailanubis","scepterkhonsu","hermitdemolisher","javelinshop","statuejavelin","egyptbanner","artisan"}));
+        public static Entry InBiome(Entry entry,string biome)=>entry?.Key=="formationbanner"&&biome=="Egypt"?Entries.First(e=>e.Key=="egyptbanner"):entry;
+        public static Entry ResolvePower(string kind)
+        {
+            string key=kind switch {"StaffOfRa"=>"staffra","BookOfTheDead"=>"bookdead","FlailOfAnubus"=>"flailanubis","ScepterOfKhonsu"=>"scepterkhonsu",_=>null};
+            return key==null?null:Entries.First(e=>e.Key==key);
+        }
         public static IEnumerable<string> StructureTypes=>structureTypes.Keys;
         public static Entry ResolveStructureType(string type)=>type!=null&&structureTypes.TryGetValue(type,out var key)?Entries.First(e=>e.Key==key):null;
         public static Entry ResolveStructureName(string raw)
@@ -358,7 +423,7 @@ namespace KingdomAdvisor
             // 先匹配具体设施，避免 Tower Baker、Teleporter 等被宽泛名称抢先命中。
             string[] specific={"baker","ballista","teleporter","beggarcamp","farmhouse","catapult","lighthouse","shipyard","workshop","hephaestus","persephone","artemis","trojan"};
             foreach(var key in specific) if(name.Contains(key)) return Entries.First(e=>e.Key==key);
-            foreach(var e in Entries) if(e.Key!="hel"&&e.Key!="bomb"&&name.Contains(e.Key))return e;
+            foreach(var e in Entries) if(e.Key!="hel"&&e.Key!="bomb"&&!pharaohKeys.Contains(e.Key)&&name.Contains(e.Key))return e;
             if(name.StartsWith("hel"))return Entries.First(e=>e.Key=="hel");
             return new Entry("unknown",Clean(raw),"该对象尚未收录专属说明；费用和条件来自当前游戏。","请以运行时提示为准。","未分类");
         }
@@ -388,7 +453,7 @@ namespace KingdomAdvisor
         public static Entry ResolveStatue(string raw,string nativeType,string deity)
         {
             // 原生身份优先；未知枚举保留对象名称，不猜测增益。
-            string key=deity switch{"Archer"=>"statuearcher","Worker"=>"statueworker","Farmer"=>"statuefarmer","Knight"=>"statueknight","Pike"=>"statuepike",_=>null};
+            string key=deity switch{"Archer"=>"statuearcher","Worker"=>"statueworker","Farmer"=>"statuefarmer","Knight"=>"statueknight","Pike"=>"statuepike","Javelin"=>"statuejavelin",_=>null};
             if(key!=null)return Entries.First(e=>e.Key==key);
             return new Entry("statue",Clean(raw),"该雕像的专属作用尚未核实；请查看游戏提示。","当前费用与状态以实际对象为准。","特殊");
         }
@@ -396,7 +461,7 @@ namespace KingdomAdvisor
         {
             if(itemType=="DroppableArmor")return Entries.First(e=>e.Key=="sword");
             string key=shopType switch{
-                "Bow"=>"bow","Hammer"=>"hammer","Scythe"=>"scythe",
+                "Bow"=>"bow","Hammer"=>"hammer","Scythe"=>"scythe","JavelinShop"=>"javelinshop","ShopArtisan"=>"artisan",
                 "Pike" or "PikeLeft" or "PikeRight"=>"pike",
                 "Ninja" or "NinjaLeft" or "NinjaRight"=>"ninja",
                 "ShieldShop" or "ShieldShopLeft" or "ShieldShopRight"=>"shieldshop",
@@ -406,7 +471,7 @@ namespace KingdomAdvisor
         public static Entry ResolveHermit(string raw,string kind,bool cottage)
         {
             if(kind=="Persephone")return Entries.First(e=>e.Key=="persephone");
-            string key=kind switch{"Horse"=>"hermitstable","Horn"=>"hermithorn","Ballista"=>"hermitballista","Baker"=>"hermitbaker","Knight"=>"hermitknight","Fire"=>"hermitfire",_=>null};
+            string key=kind switch{"Horse"=>"hermitstable","Horn"=>"hermithorn","Ballista"=>"hermitballista","Baker"=>"hermitbaker","Knight"=>"hermitknight","Fire"=>"hermitfire","Demolisher"=>"hermitdemolisher",_=>null};
             if(key==null)return new Entry(cottage?"cabin":"hermit",Clean(raw),"该隐士种类的专属改造尚未核实。","当前费用与状态以实际对象为准。","特殊");
             var e=Entries.First(x=>x.Key==key);
             return cottage?new Entry("cabin",e.Name+"小屋","解锁"+e.Name+"；"+e.Description,e.Advice,e.Category):e;
@@ -414,6 +479,7 @@ namespace KingdomAdvisor
         public static Entry ResolveSteed(string raw,string kind)
         {
             string key=kind switch{
+                "Camel"=>"camel","Crocodile"=>"crocodile","LargeBlackCat"=>"blackcat","Scarab"=>"scarab","Scorpion"=>"scorpion","ChariotEgypt"=>"egyptchariot","SkeletonHorse"=>"skeletonhorse",
                 "P1Griffin" or "P2Griffin"=>"griffin",
                 "P1Default" or "P2Default"=>"horse",
                 "Bear"=>"bear","Lizard"=>"lizard","Stag" or "P2Stag"=>"stag",
@@ -534,7 +600,7 @@ namespace KingdomAdvisor
             void Add(string icon,string name,int count,bool always=false){if(always||count>0)rows.Add(System.Tuple.Create(icon,name,count));}
             Add("hammer","工匠",s.Workers,true);Add("bow","弓手",s.Archers,true);Add("shield","侍从",s.Squires,true);Add("shield","骑士",s.Knights,true);Add("shield","队长（未细分）",s.UnclassifiedLeaders);
             Add("wheat","农民",s.Farmers,true);Add("person","游民",s.Beggars,true);
-            Add("spear","长枪兵",s.Pikemen);Add("axe","狂战士",s.Berserkers);Add("person","待业平民",s.Peasants);
+            Add("spear","标枪兵",s.JavelinThrowers);Add("spear","长枪兵",s.Pikemen);Add("axe","狂战士",s.Berserkers);Add("person","待业平民",s.Peasants);
             Add("ninja","忍者",s.Ninjas);Add("fish","渔夫",s.Fishers);Add("horse","马厩管理员",s.StableKeepers);Add("person","隐士",s.Hermits);
             return rows;
         }
@@ -633,8 +699,8 @@ namespace KingdomAdvisor
     public sealed class Snapshot
     {
         public bool Playing,Online; public int Island,Day,Workers,Archers,Knights,Farmers,Beggars;
-        public int Squires,UnclassifiedLeaders;public int Pikemen,Berserkers,Peasants,Ninjas,Fishers,StableKeepers,Hermits;
-        public bool Stone,Iron;public string Season="",Phase="",State="";
+        public int Squires,UnclassifiedLeaders;public int JavelinThrowers;public int Pikemen,Berserkers,Peasants,Ninjas,Fishers,StableKeepers,Hermits;
+        public bool Stone,Iron;public string Season="",Phase="",State="",Biome="";
         public string NextSeason="";public int SeasonDaysRemaining=-1,SeasonDay=-1;
         public DayClockSnapshot Clock=new DayClockSnapshot();
         public float Left=-1,Right=1;

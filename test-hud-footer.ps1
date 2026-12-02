@@ -17,7 +17,7 @@ namespace HudFooterTests {
  public struct Size {public float x;public Size(float width){x=width;} }
  public sealed class Style {public bool Button;public Size CalcSize(GUIContent content)=>new Size(content.Text.Length*9+24);}
  public struct Rect {public float x,y,width,height;public Rect(float a,float b,float w,float h){x=a;y=b;width=w;height=h;} }
- public sealed class Snapshot {public int Island=3,Day=131,SeasonDaysRemaining=14;public string Season="Spring",NextSeason="Summer";}
+ public sealed class Snapshot {public int Island=3,Day=131,SeasonDaysRemaining=14;public string Season="Spring",NextSeason="Summer",Biome="";}
  public sealed class Controller {public string Device,PadOpenLabel="手柄键";}
  public sealed class Number {public int Value;}
  public sealed class Settings {public Number AdvisorColumns=new Number(),FontSize=new Number();}

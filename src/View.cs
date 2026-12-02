@@ -304,7 +304,7 @@ namespace KingdomAdvisor
             string clockHeader=Localization.Text(ClockPresentation.HudHeader(s.Clock,settings.ShowClock.Value));
             string date=Localization.English?"Island "+s.Island+" · Day "+s.Day:"岛 "+s.Island+" · 第 "+s.Day+" 天";
             string day=date+"\n"+SeasonPresentation.Header(s.Season,s.NextSeason,s.SeasonDaysRemaining);
-            string seasonHint=Localization.Text(SeasonPresentation.Hint(s.Season));
+            string seasonHint=Localization.Text(SeasonPresentation.Hint(s.Season,s.Biome));
             if(seasonHint.Length>0)day+="\n"+seasonHint;
             var hudDayStyle=small;
             string countdown=Localization.Text(ClockPresentation.Countdown(s.Clock));
@@ -331,7 +331,7 @@ namespace KingdomAdvisor
             string seasonHeader=SeasonPresentation.Header(s.Season,s.NextSeason,s.SeasonDaysRemaining);
             string dateLine=date+" · "+clockHeader;
             float leftProbe=MeasureWidth(Localization.English?"Island 99 · Day 999 · Evening 00:00":"岛 99 · 第 999 天 · 黄昏 00:00");
-            float rightProbe=new[]{"Spring","Summer","Autumn","Winter"}.Max(value=>MeasureWidth(Localization.Text(SeasonPresentation.Hint(value))));
+            float rightProbe=new[]{"Spring","Summer","Autumn","Winter"}.Max(value=>MeasureWidth(Localization.Text(SeasonPresentation.Hint(value,s.Biome))));
             rightProbe=Math.Max(rightProbe,MeasureWidth(Localization.Text("距入夜约 ")+string.Format(Localization.Text("{0}分{1}秒（现实时间）"),9,"59"))+2);
             rightProbe=Math.Max(rightProbe,new[]{"Spring","Summer","Autumn","Winter"}.Max(value=>MeasureWidth(SeasonPresentation.Header(value,"Summer",99))));
             float headerMaximum=settings.ShowPlayerPanel.Value&&!stacked?(viewport.width-48)/2:viewport.width-36;

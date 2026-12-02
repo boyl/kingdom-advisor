@@ -1,10 +1,16 @@
 #Requires -Version 7.0
+param([string]$NativeAssembly)
 $ErrorActionPreference='Stop'
 $game=Join-Path (Get-ItemProperty 'HKCU:/Software/Valve/Steam').SteamPath 'steamapps/common/Kingdom Two Crowns'
 Add-Type -Path (Join-Path $game 'BepInEx/core/Mono.Cecil.dll')
-$native=[Mono.Cecil.AssemblyDefinition]::ReadAssembly((Join-Path $game 'BepInEx/interop/Assembly-CSharp.dll'))
+if(!$NativeAssembly){$NativeAssembly=Join-Path $game 'BepInEx/interop/Assembly-CSharp.dll'}
+$native=[Mono.Cecil.AssemblyDefinition]::ReadAssembly($NativeAssembly)
 $adapter=Get-Content (Join-Path $PSScriptRoot 'src/NativeStructureReader.cs') -Raw
-$names=[regex]::Matches($adapter,'typeof\((\w+)\)')|ForEach-Object {$_.Groups[1].Value}|Where-Object {$_ -ne 'Payable'}|Select-Object -Unique
+$names=[regex]::Matches($adapter,'typeof\((\w+)\)')|ForEach-Object {$_.Groups[1].Value}|Where-Object {$_ -notin @('Payable','MonoBehaviour')}|Select-Object -Unique
+$model=Get-Content (Join-Path $PSScriptRoot 'src/Model.cs') -Raw
+$optional=[regex]::Match($model,'OptionalStructureTypes=\{([^}]+)\}').Groups[1].Value -split ',' | ForEach-Object {$_.Trim('"')}
+$present=@($optional)+@('JavelinThrower')|Where-Object {$native.MainModule.Types.Name -contains $_}
+$names=@($names)+@($present)|Select-Object -Unique
 $classes=foreach($name in @($names)+@('Player','Steed')){
  $type=$native.MainModule.Types|Where-Object Name -eq $name
  if(!$type){throw "游戏程序集缺少组件 $name"}
@@ -26,12 +32,14 @@ namespace UnityEngine {
   public static Object[] FindObjectsOfType(Type t){if(Fail)throw new Exception("scene changed");return Scene.Where(o=>t.IsAssignableFrom(o.GetType())).ToArray();}
  }
  public class Component:Object {public GameObject gameObject;}
- public class MonoBehaviour:Component {}
+ public class Behaviour:Component {public bool isActiveAndEnabled=true;}
+ public class MonoBehaviour:Behaviour {}
  public class GameObject:Object {
   static int serial;readonly int id=++serial;public bool activeInHierarchy=true;public string name="";
   public List<Component> Components=new();public List<GameObject> Children=new();public GameObject Parent;
   public int GetInstanceID()=>id;
   public Component[] GetComponents(Type t)=>Components.Where(c=>t.IsAssignableFrom(c.GetType())).ToArray();
+  public Component GetComponent(Type t)=>Components.FirstOrDefault(c=>t.IsAssignableFrom(c.GetType()));
   public Component GetComponentInParent(Type t)=>Components.FirstOrDefault(c=>t.IsAssignableFrom(c.GetType()))??Parent?.GetComponentInParent(t);
   public void Add(Component c){c.gameObject=this;Components.Add(c);Scene.Add(c);}
  }
@@ -43,7 +51,7 @@ public class Unrelated:UnityEngine.MonoBehaviour {}
 Add-Type -TypeDefinition ("using Il2CppInterop.Runtime;using UnityEngine;`n"+$body+"`n"+$adapter+"`n"+$stubs+"`n"+($classes -join "`n"))
 function Check($ok,$why){if(!$ok){throw $why}}
 $registered=[KingdomAdvisor.NativeStructureReader]::KnownTypes.Name | Sort-Object
-$mapped=[KingdomAdvisor.Catalog]::StructureTypes|Sort-Object
+$mapped=[KingdomAdvisor.Catalog]::StructureTypes|Where-Object {$_ -notin $optional -or $_ -in $present}|Sort-Object
 Check (!(Compare-Object $registered $mapped)) '组件映射与扫描入口不一致'
 $dock=[UnityEngine.GameObject]::new();$dock.name='Payable';$dock.Add([PayableComponent]::new());$dock.Add([HermesDock]::new())
 Check ([KingdomAdvisor.NativeStructureReader]::Resolve($dock).Key -eq 'hermesdock') '通用付费组件遮盖专用组件'
@@ -72,4 +80,16 @@ $carried.Parent=$rider
 Check (![KingdomAdvisor.NativeStructureReader]::IsWorldStructure($carried.Components[0])) '旧扫描结果被拾取后消费时也须排除'
 [UnityEngine.Object]::Scene.Clear()
 Check (@([KingdomAdvisor.NativeStructureReader]::Discover()).Count -eq 0) '退出场景后扫描不应沿用旧对象'
-'通过：真实组件继承契约、45组件注册一致、同本体身份、父子隔离、活动过滤、去重、付费扫描分工及场景退出。'
+if('JavelinThrower' -in $present){
+ $obj=[UnityEngine.GameObject]::new();$javelin=New-Object JavelinThrower;$obj.Add($javelin)
+ Check ([KingdomAdvisor.NativeStructureReader]::IsJavelin($javelin,$true)) '主机活动标枪兵漏计'
+ $javelin.isActiveAndEnabled=$false
+ Check (![KingdomAdvisor.NativeStructureReader]::IsJavelin($javelin,$true)) '主机停用标枪角色误计'
+ Check ([KingdomAdvisor.NativeStructureReader]::IsJavelin($javelin,$false)) '客户端禁用AI的标枪兵漏计'
+}else{Check (![KingdomAdvisor.NativeStructureReader]::IsJavelin([Unrelated]::new(),$false)) '旧版缺失标枪类型必须安全返回'}
+foreach($name in $optional|Where-Object {$_ -in $present}){
+ [UnityEngine.Object]::Scene.Clear();$obj=[UnityEngine.GameObject]::new();$obj.name='Unrelated';$component=New-Object $name;$obj.Add($component)
+ Check ([KingdomAdvisor.NativeStructureReader]::Resolve($obj).Key -eq [KingdomAdvisor.Catalog]::ResolveStructureType($name).Key) "新增组件未从本体解析：$name"
+ if($component -isnot [Payable]){Check (@([KingdomAdvisor.NativeStructureReader]::Discover()).Count -eq 1) "新增非付费设施未发现：$name"}
+}
+"通过：$($registered.Count)种可用组件注册、真实继承契约、本体隔离、去重、场景退出，以及新旧版可选标枪兵判定。"

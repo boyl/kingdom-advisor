@@ -8,7 +8,7 @@ namespace KingdomAdvisor
     // 只检查对象本体，不遍历父级/子树，避免把附近或被携带对象当成所属设施。
     internal static class NativeStructureReader
     {
-        internal static readonly Type[] KnownTypes={
+        internal static readonly Type[] KnownTypes=new Type[]{
             typeof(MtOlympusGates),
             typeof(ChariotPuzzlePillar),typeof(BunnyStatue),typeof(EggMound),typeof(GreedGolem),typeof(PushableStatue),
             typeof(Monument),typeof(MonumentVolcano),typeof(SpringEdictMonument),typeof(WorldEatingSerpentWeakPoint),
@@ -20,7 +20,18 @@ namespace KingdomAdvisor
             typeof(Oracle),typeof(CerberusPuzzlePillar),typeof(PayableFishingRod),typeof(GreedBuybackTrader),typeof(PayableShieldWallActivator),
             typeof(PayableBorderBanner),typeof(Signpost),typeof(Snowman),typeof(BunnyTholos),typeof(ItemOfPowerReward),
             typeof(Shipyard),typeof(TrojanHorse),typeof(SerpentLevelTrojanHorse),typeof(Lighthouse)
-        };
+        }.Concat(Catalog.OptionalStructureTypes.Select(name=>typeof(Payable).Assembly.GetType(name,false))
+            .Where(type=>type!=null&&typeof(MonoBehaviour).IsAssignableFrom(type))).ToArray();
+        // 只查询已核实的可选类型；旧游戏没有此类型时不引用、不调用。
+        private static readonly Type javelinType=typeof(Payable).Assembly.GetType("JavelinThrower",false);
+        public static bool IsJavelin(Component unit,bool requireEnabled)
+        {
+            if(!unit||javelinType==null)return false;
+            var component=unit.gameObject.GetComponent(Il2CppType.From(javelinType));
+            if(!component)return false;
+            var behaviour=component.TryCast<Behaviour>();
+            return behaviour&&(!requireEnabled||behaviour.isActiveAndEnabled);
+        }
         // 背景纪念碑参与视差/镜头动画，不是道路上的设施。保留图鉴身份，但不扫描为地点。
         internal static readonly Type[] DiscoveryTypes=KnownTypes.Where(t=>!typeof(Payable).IsAssignableFrom(t)&&Catalog.ResolveStructureType(t.Name)?.Key!="monument").ToArray();
         public static Entry Resolve(GameObject obj)

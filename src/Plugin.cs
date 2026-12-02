@@ -17,7 +17,7 @@ namespace KingdomAdvisor
     [BepInPlugin("local.kingdom.advisor","王国顾问 Kingdom Advisor",Version)]
     public sealed class Plugin : BasePlugin
     {
-        public const string Version="0.6.18";
+        public const string Version="0.6.19-preview.1";
         internal static Plugin Instance;
         internal Settings Settings;
         public override void Load()
@@ -334,7 +334,8 @@ namespace KingdomAdvisor
             }
             foreach(var p in s.Players)lines.Add("player="+p.Id+" local="+p.Local+" coins="+p.Coins+" target="+(p.Target?.Raw??"none")+" targetName="+(p.Target?.Name??"none")+" description="+(p.Target?.Description??"")+" rect="+p.ViewX+","+p.ViewY+","+p.ViewW+","+p.ViewH+(Actions?.WalletEvidence(p.Id)??""));
             foreach(var row in PopulationPresentation.Rows(s))lines.Add("population="+row.Item2);
-            lines.Add("populationTotal="+(s.Workers+s.Archers+s.Squires+s.Knights+s.UnclassifiedLeaders+s.Farmers+s.Beggars+s.Pikemen+s.Berserkers+s.Peasants+s.Ninjas+s.Fishers+s.StableKeepers));
+            lines.Add("populationTotal="+(s.Workers+s.Archers+s.Squires+s.Knights+s.UnclassifiedLeaders+s.Farmers+s.Beggars+s.Pikemen+s.Berserkers+s.Peasants+s.Ninjas+s.Fishers+s.StableKeepers+s.JavelinThrowers));
+            lines.Add("biome="+s.Biome);
             lines.Add("entityReadSource="+(s.State==Game.State.NetworkClientPlaying.ToString()?"client-scene":"manager"));
             lines.Add("enemiesAvailable="+s.EnemiesAvailable+" enemies="+s.Enemies.Count+" camps="+s.Camps);
             foreach(var enemy in s.Enemies.Take(12))lines.Add("enemy="+enemy.Id+" kind="+enemy.Kind+" x="+enemy.X.ToString("F2"));
@@ -443,6 +444,8 @@ namespace KingdomAdvisor
         private static T NativeComponent<T>(Component obj) where T:Component=>NativeComponent<T>(obj.gameObject);
         private static Entry ResolvePayable(Payable payable)
         {
+            var reward=NativeComponent<ItemOfPowerReward>(payable);
+            var power=reward?Catalog.ResolvePower(reward._rewardType.ToString()):null;if(power!=null)return power;
             var structure=NativeStructureReader.Resolve(payable.gameObject);if(structure!=null)return structure;
             var horn=payable.TryCast<PayableHorn>();if(horn)return Catalog.ResolveWall(payable.name,true);
             var wall=NativeComponent<Wall>(payable.gameObject);if(wall&&wall.isHornUpgrade)return Catalog.ResolveWall(payable.name,true);
@@ -454,11 +457,13 @@ namespace KingdomAdvisor
             var spawn=payable.TryCast<SteedSpawn>();
             if(spawn&&spawn.steeds!=null)return Catalog.ResolveSteedSpawn(spawn.name,spawn.steeds.Where(s=>s).Select(s=>s.steedType.ToString()));
             var shop=payable.TryCast<PayableShop>();
-            if(shop){var sided=payable.TryCast<PayableSidedShop>();return Catalog.ResolveShop(shop.name,sided?sided.SidedShopType.ToString():"",shop.itemPrefab?shop.itemPrefab.GetIl2CppType().Name:"");}
+            if(shop){var sided=payable.TryCast<PayableSidedShop>();var tag=NativeComponent<ShopTag>(shop);return Catalog.ResolveShop(shop.name,sided?sided.SidedShopType.ToString():tag?tag.type.ToString():"",shop.itemPrefab?shop.itemPrefab.GetIl2CppType().Name:"");}
             return Catalog.ResolveNative(payable.name,payable.GetIl2CppType().Name);
         }
         private static Entry ResolveBuilding(GameObject obj)
         {
+            var reward=NativeComponent<ItemOfPowerReward>(obj);
+            var power=reward?Catalog.ResolvePower(reward._rewardType.ToString()):null;if(power!=null)return power;
             var structure=NativeStructureReader.Resolve(obj);if(structure!=null)return structure;
             var payable=NativeComponent<Payable>(obj);
             var entry=payable?ResolvePayable(payable):Catalog.Resolve(obj.name);
@@ -525,7 +530,7 @@ namespace KingdomAdvisor
         private void ReadWorldDetails(Managers m,Snapshot s)
         {
             var k=m.kingdom;
-            var campaign=CampaignSaveData.current;if(campaign!=null)s.CampaignKey=campaign.realStartDateTime+"-"+campaign.biomeIndex;
+            var campaign=CampaignSaveData.current;if(campaign!=null){s.CampaignKey=campaign.realStartDateTime+"-"+campaign.biomeIndex;s.Biome=((BiomeHolder.Biomes)campaign.biomeIndex).ToString();}
             var currencies=CurrencyManager.AllCurrencyTypes;if(currencies!=null)for(int ci=0;ci<currencies.Length;ci++)if(ResourceRules.Supported((int)currencies[ci]))s.ResourceTypes.Add((int)currencies[ci]);
             using(PerformanceTrace.Active.Measure(PerformanceStage.Population)){
             if(s.State==Game.State.NetworkClientPlaying.ToString())
@@ -549,6 +554,7 @@ namespace KingdomAdvisor
             if(k._characters!=null)foreach(var c in k._characters)
             {
                 if(!c||!c.gameObject.activeInHierarchy)continue;
+                if(NativeStructureReader.IsJavelin(c,true)){s.JavelinThrowers++;continue;}
                 var ninja=NativeComponent<Ninja>(c);var pike=NativeComponent<Pikeman>(c);var fisher=NativeComponent<Fisher>(c);var stable=NativeComponent<StableKeeper>(c);var peasant=NativeComponent<Peasant>(c);
                 switch(PopulationRole.Supplemental(ninja&&ninja.isActiveAndEnabled,pike&&pike.isActiveAndEnabled,fisher&&fisher.isActiveAndEnabled,stable&&stable.isActiveAndEnabled,peasant&&peasant.isActiveAndEnabled))
                 {case "ninja":s.Ninjas++;break;case "fisher":s.Fishers++;break;case "stable":s.StableKeepers++;break;case "peasant":s.Peasants++;break;}
@@ -572,7 +578,7 @@ namespace KingdomAdvisor
                     if(NativeParent<Player>(p))continue;
                     var ridden=NativeParent<Steed>(p);
                     if(ridden&&((k.playerOne&&k.playerOne.steed&&ridden==k.playerOne.steed)||(k.playerTwo&&k.playerTwo.steed&&ridden==k.playerTwo.steed)))continue;
-                    var entry=ResolvePayable(p);var x=p.transform.position.x;mappedObjects.Add(p.gameObject.GetInstanceID());
+                    var entry=Catalog.InBiome(ResolvePayable(p),s.Biome);var x=p.transform.position.x;mappedObjects.Add(p.gameObject.GetInstanceID());
                     s.Left=Math.Min(s.Left,x);s.Right=Math.Max(s.Right,x);
                     if(!s.Counts.ContainsKey(entry.Key))s.Counts[entry.Key]=0;s.Counts[entry.Key]++;
                     if(entry.Category=="环境"&&!Plugin.Instance.Settings.Trees.Value)continue;
@@ -589,7 +595,7 @@ namespace KingdomAdvisor
             foreach(var building in specialBuildings)
             {
                 if(!NativeStructureReader.IsWorldStructure(building)||!mappedObjects.Add(building.gameObject.GetInstanceID()))continue;
-                var entry=ResolveBuilding(building.gameObject);if(entry.Key=="unknown"||entry.Key=="monument")continue;
+                var entry=Catalog.InBiome(ResolveBuilding(building.gameObject),s.Biome);if(entry.Key=="unknown"||entry.Key=="monument")continue;
                 float x=building.transform.position.x;
                 s.Left=Math.Min(s.Left,x);s.Right=Math.Max(s.Right,x);
                 s.Counts[entry.Key]=s.Counts.TryGetValue(entry.Key,out var count)?count+1:1;
@@ -634,7 +640,8 @@ namespace KingdomAdvisor
             foreach(var c in NativeObjects<Character>())
             {
                 if(!c||!c.gameObject.activeInHierarchy||!seen.Add(c.gameObject.GetInstanceID()))continue;
-                if(NativeComponent<Knight>(c)){var leader=NativeComponent<Knight>(c);if(leader.NeedsArmor)s.Squires++;else s.Knights++;}
+                if(NativeStructureReader.IsJavelin(c,false))s.JavelinThrowers++;
+                else if(NativeComponent<Knight>(c)){var leader=NativeComponent<Knight>(c);if(leader.NeedsArmor)s.Squires++;else s.Knights++;}
                 else if(NativeComponent<Ninja>(c))s.Ninjas++;
                 else if(NativeComponent<Pikeman>(c))s.Pikemen++;
                 else if(NativeComponent<Berserker>(c))s.Berserkers++;
@@ -683,7 +690,7 @@ namespace KingdomAdvisor
                     case EnemyType.Archer:kind="敌弓手";break;
                     case EnemyType.Knight:kind="敌骑士";break;
                     case EnemyType.Crusher:kind="碾压者";break;
-                    default:kind=enemy.Type.ToString();break;
+                    default:kind=enemy.Type.ToString()=="Lurker"?"树上潜伏者":enemy.Type.ToString();break;
                 }
                 State.Enemies.Add(new EnemyPoint{Id=enemy.GetInstanceID(),Kind=kind,X=enemy.transform.position.x});
             }
@@ -724,8 +731,9 @@ namespace KingdomAdvisor
             if(p.wallet)foreach(var currency in State.ResourceTypes)info.Resources[currency]=p.wallet.GetCurrency((CurrencyType)currency);
             if(p.wallet){info.BagTotal=p.wallet.TotalCurrency;info.BagCapacity=AdvisorBehaviour.Active.Actions.NormalCapacity(p.playerId);}
             var steed=p.steed;
-            if(steed){info.Mount=Catalog.Clean(steed.name);info.Stamina=steed.Stamina;info.Fed=steed.WellFedTimer;info.MountState=steed.IsTired?"疲劳":steed.WellFedTimer>0?"饱食":"正常";info.Ability=p.IsManualAttackActivable?"攻击可用":p.IsSpitActivable?"特殊能力可用":"";}
+            if(steed){info.Mount=Catalog.ResolveSteed(steed.name,steed.steedType.ToString()).Name;info.Stamina=steed.Stamina;info.Fed=steed.WellFedTimer;info.MountState=steed.IsTired?"疲劳":steed.WellFedTimer>0?"饱食":"正常";info.Ability=p.IsManualAttackActivable?"攻击可用":p.IsSpitActivable?"特殊能力可用":"";}
             if(steed&&steed.steedAbilities!=null){var abilities=steed.steedAbilities;for(int ai=0;ai<abilities.Length;ai++){var ability=abilities[ai];if(ability&&!ability.IsAutomaticAbility)info.Ability+=(info.Ability.Length>0?" · ":"")+(ability.IsAbilityReady?"能力就绪":"能力冷却中");}}
+            var power=Catalog.ResolvePower(p.equippedItemOfPower.ToString());if(power!=null)info.Ability=power.Name+(info.Ability.Length>0?" · "+info.Ability:"");
                         bool OwnActor(Payable candidate)
             {
                 if(candidate.gameObject==p.gameObject||NativeParent<Player>(candidate))return true;
@@ -767,7 +775,7 @@ namespace KingdomAdvisor
         private TargetInfo ReadBuildingTarget(GameObject obj,Player player)
         {
             var payable=NativeComponent<Payable>(obj);
-                        var raw=obj.name;var entry=ResolveBuilding(obj);
+                        var raw=obj.name;var entry=Catalog.InBiome(ResolveBuilding(obj),State.Biome);
             var stableFarm=NativeComponent<Farmhouse>(obj);if(stableFarm&&stableFarm.isStable)entry=Catalog.Entries.First(e=>e.Key=="stable");
             if(NativeChild<Ballista>(obj))entry=Catalog.Entries.First(e=>e.Key=="ballista");
             else if(NativeChild<Baker>(obj))entry=Catalog.Entries.First(e=>e.Key=="baker");

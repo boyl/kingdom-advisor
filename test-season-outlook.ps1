@@ -36,6 +36,9 @@ public static class SeasonTests {
  foreach(bool english in new[]{false,true}){
   KingdomAdvisor.Localization.English=english;
   foreach(var season in names){var hint=KingdomAdvisor.Localization.Text(KingdomAdvisor.SeasonPresentation.Hint(season));Check(hint.Length>0&&(!english||!Regex.IsMatch(hint,"[\u4e00-\u9fff]")),"Localized hint");}
+  var egyptHint=KingdomAdvisor.Localization.Text(KingdomAdvisor.SeasonPresentation.Hint("Winter","Egypt"));
+  Check(egyptHint.Length>0&&(!english||!Regex.IsMatch(egyptHint,"[\u4e00-\u9fff]")),"Localized Egypt hint");
+  Check(egyptHint!=KingdomAdvisor.Localization.Text(KingdomAdvisor.SeasonPresentation.Hint("Winter")),"Egypt must not inherit generic winter farming advice");
   string header=KingdomAdvisor.SeasonPresentation.Header("Winter","Spring",8);
   Check(header==(english?"Winter · 8 days until Spring":"冬季 · 距春季 8 天"),"Localized countdown");
  }

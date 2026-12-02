@@ -1,4 +1,4 @@
-param([string]$GamePath)
+param([string]$GamePath,[string]$InteropPath)
 $ErrorActionPreference='Stop'
 if($PSVersionTable.PSVersion.Major -lt 7){throw '需要 PowerShell 7。'}
 if(!$GamePath){$steamPath=(Get-ItemProperty 'HKCU:/Software/Valve/Steam').SteamPath; $GamePath=Join-Path $steamPath 'steamapps/common/Kingdom Two Crowns'}
@@ -6,8 +6,9 @@ if(!$GamePath){$steamPath=(Get-ItemProperty 'HKCU:/Software/Valve/Steam').SteamP
 Add-Type -Path (Join-Path $PSHOME 'Microsoft.CodeAnalysis.dll')
 Add-Type -Path (Join-Path $PSHOME 'Microsoft.CodeAnalysis.CSharp.dll')
 $refs=[System.Collections.Generic.List[Microsoft.CodeAnalysis.MetadataReference]]::new()
-foreach($dir in @('dotnet','BepInEx/core','BepInEx/interop')){
- foreach($file in Get-ChildItem (Join-Path $GamePath $dir) -Filter '*.dll'){
+if(!$InteropPath){$InteropPath=Join-Path $GamePath 'BepInEx/interop'}
+foreach($dir in @((Join-Path $GamePath 'dotnet'),(Join-Path $GamePath 'BepInEx/core'),$InteropPath)){
+ foreach($file in Get-ChildItem -LiteralPath $dir -Filter '*.dll'){
   try{[void][Reflection.AssemblyName]::GetAssemblyName($file.FullName)}catch [System.BadImageFormatException]{continue}
   $refs.Add([Microsoft.CodeAnalysis.MetadataReference]::CreateFromFile($file.FullName))
  }

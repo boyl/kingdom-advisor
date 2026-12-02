@@ -2,7 +2,8 @@
 param(
     [string]$GamePath,
     # 可指定只读的 interop 副本，供补丁前后对照和失败门禁验证。
-    [string]$AssemblyPath
+    [string]$AssemblyPath,
+    [ValidateSet('Legacy','Pharaoh')][string]$Variant='Legacy'
 )
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
@@ -126,6 +127,17 @@ try {
     Add-MetadataTypes $assembly.MainModule.Types
     $byName=@{}
     foreach($type in $types){$byName.Add($type.FullName,$type)}
+    if($Variant -eq 'Pharaoh'){
+        # 6000.3.8f1 静态核对：新增神像直接继承 Payable，不进入 Supported 的普通分支。
+        # 新增五种 owner 均不是 FireTower/Shipyard，SuppliesOrShipyard 明确拒绝。
+        # 本清单只记录拒绝边界，不宣称验证了其任务结果或真实付款。
+        $expectedPayables.Add('AnubisStatue','Payable')
+        $expectedOwners.Add('BataBull','排除：巴塔任务')
+        $expectedOwners.Add('DuatKeyPayable','排除：杜阿特符号选择')
+        $expectedOwners.Add('PillarOfTheDead','排除：亡者之书交付')
+        $expectedOwners.Add('PlayerCargoCollector','排除：任务货物交付')
+        $expectedOwners.Add('SphinxPlinth','排除：斯芬克斯供品选择')
+    }
     foreach($name in @('Payable','IPayableComponentOwner')){
         if(!$byName.ContainsKey($name)){throw "变体差异：程序集缺少基础契约 $name；不能继续声称本机 2.4.2 覆盖通过。"}
     }
@@ -206,7 +218,7 @@ try {
         throw "原生连续购买覆盖门禁未通过：$($issues.Count) 项差异；必须复核当前游戏变体，不能沿用 2.4.2 结论。"
     }
     $hash=(Get-FileHash -LiteralPath $AssemblyPath -Algorithm SHA256).Hash
-    Write-Output "通过：本机 2.4.2 已审核的 $($actualPayables.Count) 个 Payable 派生类型及 $($actualOwners.Count) 个 owner 结构契约，无新增、缺失或已审核继承差异。"
+    Write-Output "通过：$Variant 清单的 $($actualPayables.Count) 个 Payable 派生类型及 $($actualOwners.Count) 个 owner 结构契约，无未审核新增、缺失或继承差异。"
     Write-Output "owner 元数据：CLR 接口声明 $($explicitOwners.Count) 个；实际使用精确方法签名及继承枚举，未执行游戏代码。"
     Write-Output "程序集：$([IO.Path]::GetFullPath($AssemblyPath))；SHA256=$hash"
     Write-Output '验证范围仅为安装副本的类型覆盖契约；不代表所有类型已启用，也不代表全部主题、场景或真实连续付款已经验收。'
