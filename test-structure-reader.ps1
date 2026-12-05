@@ -20,11 +20,13 @@ $classes=foreach($name in @($names)+@('Player','Steed')){
  "public class $name : $base {}"
 }
 $body=Get-Content (Join-Path $PSScriptRoot 'src/Model.cs') -Raw
+$lifetime=[regex]::Replace((Get-Content (Join-Path $PSScriptRoot 'src/NativeObjectAccess.cs') -Raw),'(?m)^using [^;]+;\r?\n','')
 $adapter=[regex]::Replace($adapter,'(?m)^using [^;]+;\r?\n','').Replace('internal static class NativeStructureReader','public static class NativeStructureReader').Replace('internal static readonly Type[]','public static readonly Type[]')
 $stubs=@'
 namespace Il2CppInterop.Runtime {public static class Il2CppType {public static Type Of<T>()=>typeof(T);public static Type From(Type t)=>t;}}
 namespace UnityEngine {
  public class Object {
+  public IntPtr m_CachedPtr=new IntPtr(0x10000);
   public static readonly List<Object> Scene=new();public static bool Fail;
   public static implicit operator bool(Object value)=>value!=null;
   public T TryCast<T>() where T:class=>this as T;
@@ -48,7 +50,7 @@ public class Payable:UnityEngine.MonoBehaviour {}
 public class PayableComponent:Payable {}
 public class Unrelated:UnityEngine.MonoBehaviour {}
 '@
-Add-Type -TypeDefinition ("using Il2CppInterop.Runtime;using UnityEngine;`n"+$body+"`n"+$adapter+"`n"+$stubs+"`n"+($classes -join "`n"))
+Add-Type -TypeDefinition ("using Il2CppInterop.Runtime;using UnityEngine;`n"+$body+"`n"+$lifetime+"`n"+$adapter+"`n"+$stubs+"`n"+($classes -join "`n"))
 function Check($ok,$why){if(!$ok){throw $why}}
 $registered=[KingdomAdvisor.NativeStructureReader]::KnownTypes.Name | Sort-Object
 $mapped=[KingdomAdvisor.Catalog]::StructureTypes|Where-Object {$_ -notin $optional -or $_ -in $present}|Sort-Object
@@ -78,6 +80,9 @@ $carried.Parent=$null
 Check ([KingdomAdvisor.NativeStructureReader]::IsWorldStructure($carried.Components[0])) '掉落后的独立能力物品应恢复扫描'
 $carried.Parent=$rider
 Check (![KingdomAdvisor.NativeStructureReader]::IsWorldStructure($carried.Components[0])) '旧扫描结果被拾取后消费时也须排除'
+$dock.Components[1].m_CachedPtr=[IntPtr]0x200000001
+Check ($null -eq [KingdomAdvisor.NativeStructureReader]::Resolve($dock)) '销毁标记设施不能保留识别结果'
+Check (![KingdomAdvisor.NativeStructureReader]::IsWorldStructure($dock.Components[1])) '缓存中的销毁标记设施必须拒绝'
 [UnityEngine.Object]::Scene.Clear()
 Check (@([KingdomAdvisor.NativeStructureReader]::Discover()).Count -eq 0) '退出场景后扫描不应沿用旧对象'
 if('JavelinThrower' -in $present){

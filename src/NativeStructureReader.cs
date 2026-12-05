@@ -26,22 +26,23 @@ namespace KingdomAdvisor
         private static readonly Type javelinType=typeof(Payable).Assembly.GetType("JavelinThrower",false);
         public static bool IsJavelin(Component unit,bool requireEnabled)
         {
-            if(!unit||javelinType==null)return false;
-            var component=unit.gameObject.GetComponent(Il2CppType.From(javelinType));
-            if(!component)return false;
+            if(javelinType==null)return false;
+            var obj=NativeObjectAccess.GameObject(unit);if(ReferenceEquals(obj,null))return false;
+            var component=obj.GetComponent(Il2CppType.From(javelinType));
+            if(!NativeObjectAccess.IsAlive(component))return false;
             var behaviour=component.TryCast<Behaviour>();
-            return behaviour&&(!requireEnabled||behaviour.isActiveAndEnabled);
+            return NativeObjectAccess.IsAlive(behaviour)&&(!requireEnabled||behaviour.isActiveAndEnabled);
         }
         // 背景纪念碑参与视差/镜头动画，不是道路上的设施。保留图鉴身份，但不扫描为地点。
         internal static readonly Type[] DiscoveryTypes=KnownTypes.Where(t=>!typeof(Payable).IsAssignableFrom(t)&&Catalog.ResolveStructureType(t.Name)?.Key!="monument").ToArray();
         public static Entry Resolve(GameObject obj)
         {
-            if(!obj)return null;
+            if(!NativeObjectAccess.IsAlive(obj))return null;
             // 明确原生组件优先于可能重复或误导的预制体名称。
             Entry background=null;
             foreach(var component in obj.GetComponents(Il2CppType.Of<MonoBehaviour>()))
             {
-                if(!component)continue;
+                if(!NativeObjectAccess.IsAlive(component))continue;
                 var entry=Catalog.ResolveStructureType(component.GetIl2CppType().Name);
                 if(entry?.Key=="monument")background=entry;
                 else if(entry!=null)return entry;
@@ -49,7 +50,7 @@ namespace KingdomAdvisor
             return background;
         }
         // 扫描与消费缓存时均检查，拾取/挂载后不能继续把角色附属物当地点。
-        public static bool IsWorldStructure(Component component)=>component&&component.gameObject.activeInHierarchy
+        public static bool IsWorldStructure(Component component)=>NativeObjectAccess.IsActive(component)
             &&!component.gameObject.GetComponentInParent(Il2CppType.Of<Player>())
             &&!component.gameObject.GetComponentInParent(Il2CppType.Of<Steed>());
         public static IEnumerable<Component> Discover()
@@ -68,10 +69,11 @@ namespace KingdomAdvisor
         {
             foreach(var obj in UnityEngine.Object.FindObjectsOfType(Il2CppType.From(type)))
             {
+                if(!NativeObjectAccess.IsAlive(obj))continue;
                 var component=obj.TryCast<Component>();
                 if(IsWorldStructure(component))yield return component;
             }
         }
-        public static string Evidence(GameObject obj)=>string.Join(",",obj.GetComponents(Il2CppType.Of<MonoBehaviour>()).Where(c=>c).Select(c=>c.GetIl2CppType().Name));
+        public static string Evidence(GameObject obj)=>!NativeObjectAccess.IsAlive(obj)?"":string.Join(",",obj.GetComponents(Il2CppType.Of<MonoBehaviour>()).Where(c=>NativeObjectAccess.IsAlive(c)).Select(c=>c.GetIl2CppType().Name));
     }
 }

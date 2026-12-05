@@ -17,7 +17,7 @@ namespace KingdomAdvisor
     [BepInPlugin("local.kingdom.advisor","王国顾问 Kingdom Advisor",Version)]
     public sealed class Plugin : BasePlugin
     {
-        public const string Version="0.6.19-preview.1";
+        public const string Version="0.6.19-preview.2";
         internal static Plugin Instance;
         internal Settings Settings;
         public override void Load()
@@ -383,7 +383,7 @@ namespace KingdomAdvisor
             clockTrace.Record(realTime,Time.timeScale,State.Clock);
         }
         public void ResetOptionalReads()=>optionalReads.Clear();
-        public IEnumerable<string> ReadEvidence()=>optionalReads.Where(p=>p.Value.Failures>0).Select(p=>"readChannel="+p.Key+" failures="+p.Value.Failures+" blocked="+p.Value.Blocked+" error="+p.Value.Error.Replace("\r"," ").Replace("\n"," "));
+        public IEnumerable<string> ReadEvidence()=>optionalReads.Where(p=>p.Value.Failures>0).Select(p=>"readChannel="+p.Key+" failures="+p.Value.Failures+" blocked="+p.Value.Blocked+" error="+p.Value.Error.Replace("\r"," ").Replace("\n"," ")).Append("rejectedNativeHandles="+NativeObjectAccess.RejectedHandles);
         private void ReadOptional(string channel,Action read)
         {
             if(!optionalReads.TryGetValue(channel,out var circuit))optionalReads[channel]=circuit=new OptionalReadCircuit();
@@ -429,19 +429,19 @@ namespace KingdomAdvisor
         private void PublishStructures()
         {
             int count=NativeStructureReader.DiscoveryTypes.Length;
-            specialBuildings=buildingScan.Items(0,count).Where(b=>b&&b.gameObject.activeInHierarchy).GroupBy(b=>b.gameObject.GetInstanceID()).Select(g=>g.First()).ToArray();
-            detailBuildings=specialBuildings.Concat(buildingScan.Items(count,3)).Where(b=>b).GroupBy(b=>b.gameObject.GetInstanceID()).Select(g=>g.First()).ToArray();
+            specialBuildings=buildingScan.Items(0,count).Where(b=>NativeObjectAccess.IsActive(b)).GroupBy(b=>b.gameObject.GetInstanceID()).Select(g=>g.First()).ToArray();
+            detailBuildings=specialBuildings.Concat(buildingScan.Items(count,3)).Where(b=>NativeObjectAccess.IsActive(b)).GroupBy(b=>b.gameObject.GetInstanceID()).Select(g=>g.First()).ToArray();
         }
         internal readonly Dictionary<int,System.Tuple<float,float>> Explored=new Dictionary<int,System.Tuple<float,float>>();
                 private Managers GetManagers()=>Managers._Inst;
         private static T NativeParent<T>(Component obj) where T:Component
-        {var c=obj.gameObject.GetComponentInParent(Il2CppType.Of<T>());return c?c.TryCast<T>():null;}
+        {var go=NativeObjectAccess.GameObject(obj);if(ReferenceEquals(go,null))return null;var c=go.GetComponentInParent(Il2CppType.Of<T>());return NativeObjectAccess.IsAlive(c)?c.TryCast<T>():null;}
         private static T NativeChild<T>(GameObject obj) where T:Component
-        {var c=obj.GetComponentInChildren(Il2CppType.Of<T>());return c?c.TryCast<T>():null;}
+        {if(!NativeObjectAccess.IsAlive(obj))return null;var c=obj.GetComponentInChildren(Il2CppType.Of<T>());return NativeObjectAccess.IsAlive(c)?c.TryCast<T>():null;}
         private static IEnumerable<T> NativeObjects<T>() where T:Component
-        {foreach(var c in UnityEngine.Object.FindObjectsOfType(Il2CppType.Of<T>())){var typed=c.TryCast<T>();if(typed)yield return typed;}}
+        {foreach(var c in UnityEngine.Object.FindObjectsOfType(Il2CppType.Of<T>())){if(!NativeObjectAccess.IsAlive(c))continue;var typed=c.TryCast<T>();if(NativeObjectAccess.IsAlive(typed))yield return typed;}}
         private static bool ActiveComponent<T>(Component obj) where T:Behaviour {var c=NativeComponent<T>(obj);return c&&c.isActiveAndEnabled;}
-        private static T NativeComponent<T>(Component obj) where T:Component=>NativeComponent<T>(obj.gameObject);
+        private static T NativeComponent<T>(Component obj) where T:Component=>NativeComponent<T>(NativeObjectAccess.GameObject(obj));
         private static Entry ResolvePayable(Payable payable)
         {
             var reward=NativeComponent<ItemOfPowerReward>(payable);
@@ -490,21 +490,21 @@ namespace KingdomAdvisor
             var all=Managers._Inst?.payables?.AllPayables;
             if(all!=null)foreach(var p in all)
             {
-                if(!p||!p.gameObject.activeInHierarchy)continue;
+                if(!NativeObjectAccess.IsActive(p))continue;
                 var e=ResolvePayable(p);
                 yield return "payable\t"+p.name+"\t"+p.GetIl2CppType().Name+"\t"+e.Category+"\t"+e.Key+"\t"+p.transform.position.x+"\t"+PayableIdentity(p)+" components="+NativeStructureReader.Evidence(p.gameObject)+"\t"+e.Description;
             }
             var kingdom=Managers._Inst?.kingdom;
             if(kingdom&&kingdom._characters!=null)foreach(var c in kingdom._characters)
             {
-                if(!c||!c.gameObject.activeInHierarchy)continue;
+                if(!NativeObjectAccess.IsActive(c))continue;
                 var leader=NativeComponent<Knight>(c);var peasant=NativeComponent<Peasant>(c);var fisher=NativeComponent<Fisher>(c);var ninja=NativeComponent<Ninja>(c);var pike=NativeComponent<Pikeman>(c);
                 yield return "character\t"+c.name+"\t"+c.GetIl2CppType().Name+"\tpeasant="+(peasant&&peasant.isActiveAndEnabled)+"\tfisher="+(fisher&&fisher.isActiveAndEnabled)+" ninja="+(ninja&&ninja.isActiveAndEnabled)+" pike="+(pike&&pike.isActiveAndEnabled)+" worker="+ActiveComponent<Worker>(c)+" archer="+ActiveComponent<Archer>(c)+" farmer="+ActiveComponent<Farmer>(c)+" knight="+ActiveComponent<Knight>(c)+" beggar="+ActiveComponent<Beggar>(c)+" berserker="+ActiveComponent<Berserker>(c)+" stable="+ActiveComponent<StableKeeper>(c)+"\t"+c.transform.position.x+"\t"+(leader&&leader.isActiveAndEnabled?"needsArmor="+leader.NeedsArmor+" rank="+leader.rank:"")+"\t";
             }
-            foreach(var c in detailBuildings)if(c&&c.gameObject.activeInHierarchy){var e=ResolveBuilding(c.gameObject);yield return "building\t"+c.name+"\t"+c.GetIl2CppType().Name+"\t"+e.Category+"\t"+e.Key+"\t"+c.transform.position.x+"\tcomponents="+NativeStructureReader.Evidence(c.gameObject)+"\t"+e.Description;}
+            foreach(var c in detailBuildings)if(NativeObjectAccess.IsActive(c)){var e=ResolveBuilding(c.gameObject);yield return "building\t"+c.name+"\t"+c.GetIl2CppType().Name+"\t"+e.Category+"\t"+e.Key+"\t"+c.transform.position.x+"\tcomponents="+NativeStructureReader.Evidence(c.gameObject)+"\t"+e.Description;}
         }
         private static T NativeComponent<T>(GameObject obj) where T:Component
-        {var c=obj.GetComponent(Il2CppType.Of<T>());return c?c.TryCast<T>():null;}
+        {if(!NativeObjectAccess.IsAlive(obj))return null;var c=obj.GetComponent(Il2CppType.Of<T>());return NativeObjectAccess.IsAlive(c)?c.TryCast<T>():null;}
         public void ReadWorld()
         {
             var m=GetManagers();
@@ -553,7 +553,7 @@ namespace KingdomAdvisor
             // Ninja derives from Fisher: classify the specialised component first.
             if(k._characters!=null)foreach(var c in k._characters)
             {
-                if(!c||!c.gameObject.activeInHierarchy)continue;
+                if(!NativeObjectAccess.IsActive(c))continue;
                 if(NativeStructureReader.IsJavelin(c,true)){s.JavelinThrowers++;continue;}
                 var ninja=NativeComponent<Ninja>(c);var pike=NativeComponent<Pikeman>(c);var fisher=NativeComponent<Fisher>(c);var stable=NativeComponent<StableKeeper>(c);var peasant=NativeComponent<Peasant>(c);
                 switch(PopulationRole.Supplemental(ninja&&ninja.isActiveAndEnabled,pike&&pike.isActiveAndEnabled,fisher&&fisher.isActiveAndEnabled,stable&&stable.isActiveAndEnabled,peasant&&peasant.isActiveAndEnabled))
@@ -573,7 +573,7 @@ namespace KingdomAdvisor
             {
                 for(int i=0;i<all.Length;i++)
                 {
-                    var p=all[i];if(!p||!p.gameObject.activeInHierarchy)continue;
+                    var p=all[i];if(!NativeObjectAccess.IsActive(p))continue;
                     // Monarch and ridden mount already have player markers.
                     if(NativeParent<Player>(p))continue;
                     var ridden=NativeParent<Steed>(p);
@@ -639,7 +639,7 @@ namespace KingdomAdvisor
             var seen=new HashSet<int>();
             foreach(var c in NativeObjects<Character>())
             {
-                if(!c||!c.gameObject.activeInHierarchy||!seen.Add(c.gameObject.GetInstanceID()))continue;
+                if(!NativeObjectAccess.IsActive(c)||!seen.Add(c.gameObject.GetInstanceID()))continue;
                 if(NativeStructureReader.IsJavelin(c,false))s.JavelinThrowers++;
                 else if(NativeComponent<Knight>(c)){var leader=NativeComponent<Knight>(c);if(leader.NeedsArmor)s.Squires++;else s.Knights++;}
                 else if(NativeComponent<Ninja>(c))s.Ninjas++;
@@ -667,6 +667,8 @@ namespace KingdomAdvisor
             if(client)
             {
                 if(Time.unscaledTime>=nextClientEnemyScan){clientEnemies=NativeObjects<Enemy>().ToArray();nextClientEnemyScan=Time.unscaledTime+1;}
+                // 回收/死亡后立即丢弃旧缓存，不等下一次全场景扫描。
+                clientEnemies=clientEnemies.Where(e=>NativeObjectAccess.IsActive(e)).ToArray();
                 enemyArray=clientEnemies;
             }
             else
@@ -678,8 +680,10 @@ namespace KingdomAdvisor
             }
             for(int ei=0;ei<enemyArray.Length;ei++)
             {
-                var enemy=enemyArray[ei];if(!enemy||!enemy.gameObject.activeInHierarchy||enemy.IsDespawning)continue;
-                if(enemy.damageable&&enemy.damageable.hitPoints<=0)continue;
+                var enemy=enemyArray[ei];if(!NativeObjectAccess.IsActive(enemy)||enemy.IsDespawning)continue;
+                var damageable=enemy.damageable;
+                if(!ReferenceEquals(damageable,null)&&(!NativeObjectAccess.IsAlive(damageable)||damageable.hitPoints<=0))continue;
+                var transform=enemy.transform;if(!NativeObjectAccess.IsAlive(transform))continue;
                 string kind;
                 switch(enemy.Type)
                 {
@@ -692,7 +696,7 @@ namespace KingdomAdvisor
                     case EnemyType.Crusher:kind="碾压者";break;
                     default:kind=enemy.Type.ToString()=="Lurker"?"树上潜伏者":enemy.Type.ToString();break;
                 }
-                State.Enemies.Add(new EnemyPoint{Id=enemy.GetInstanceID(),Kind=kind,X=enemy.transform.position.x});
+                State.Enemies.Add(new EnemyPoint{Id=enemy.GetInstanceID(),Kind=kind,X=transform.position.x});
             }
             State.EnemiesAvailable=true;
         }
@@ -710,7 +714,7 @@ namespace KingdomAdvisor
         }
         private void ReadPlayer(Player p,Camera cam)
         {
-            if(!p||!p.gameObject.activeInHierarchy)return;
+            if(!NativeObjectAccess.IsActive(p))return;
             var info=new PlayerInfo{Id=p.playerId,Local=p.hasLocalAuthority,X=p.transform.position.x};
             if(cam){var rect=cam.rect;if(cam.isActiveAndEnabled&&rect.width>0&&rect.height>0){info.ViewX=rect.x;info.ViewY=rect.y;info.ViewW=rect.width;info.ViewH=rect.height;}}
             if(!info.Local){info.ViewX=0;info.ViewY=0;info.ViewW=1;info.ViewH=1;}
@@ -731,9 +735,8 @@ namespace KingdomAdvisor
             if(p.wallet)foreach(var currency in State.ResourceTypes)info.Resources[currency]=p.wallet.GetCurrency((CurrencyType)currency);
             if(p.wallet){info.BagTotal=p.wallet.TotalCurrency;info.BagCapacity=AdvisorBehaviour.Active.Actions.NormalCapacity(p.playerId);}
             var steed=p.steed;
-            if(steed){info.Mount=Catalog.ResolveSteed(steed.name,steed.steedType.ToString()).Name;info.Stamina=steed.Stamina;info.Fed=steed.WellFedTimer;info.MountState=steed.IsTired?"疲劳":steed.WellFedTimer>0?"饱食":"正常";info.Ability=p.IsManualAttackActivable?"攻击可用":p.IsSpitActivable?"特殊能力可用":"";}
-            if(steed&&steed.steedAbilities!=null){var abilities=steed.steedAbilities;for(int ai=0;ai<abilities.Length;ai++){var ability=abilities[ai];if(ability&&!ability.IsAutomaticAbility)info.Ability+=(info.Ability.Length>0?" · ":"")+(ability.IsAbilityReady?"能力就绪":"能力冷却中");}}
-            var power=Catalog.ResolvePower(p.equippedItemOfPower.ToString());if(power!=null)info.Ability=power.Name+(info.Ability.Length>0?" · "+info.Ability:"");
+            if(NativeObjectAccess.IsAlive(steed)){info.Mount=Catalog.ResolveSteed(steed.name,steed.steedType.ToString()).Name;info.Stamina=steed.Stamina;info.Fed=steed.WellFedTimer;info.MountState=steed.IsTired?"疲劳":steed.WellFedTimer>0?"饱食":"正常";info.Ability=NativeCombatReader.MountAbility(steed);}
+            var power=Catalog.ResolvePower(NativeCombatReader.EquippedArtifact(p));if(power!=null)info.Ability=power.Name+(info.Ability.Length>0?" · "+info.Ability:"");
                         bool OwnActor(Payable candidate)
             {
                 if(candidate.gameObject==p.gameObject||NativeParent<Player>(candidate))return true;
@@ -741,17 +744,18 @@ namespace KingdomAdvisor
                 return mount&&steed&&mount==steed;
             }
             var target=p.selectedPayable;
+            if(!NativeObjectAccess.IsActive(target))target=null;
             if(target&&(OwnActor(target)||!TargetProximity.Contains(info.X,target.transform.position.x)))target=null;
             if(!target&&info.Local)
             {
                 float dist=TargetProximity.Radius;var all=Managers._Inst.payables?.AllPayables;
-                if(all!=null)for(int i=0;i<all.Length;i++){var candidate=all[i];if(!candidate||!candidate.gameObject.activeInHierarchy||OwnActor(candidate))continue;float d=Math.Abs(candidate.transform.position.x-info.X);if(d<dist){dist=d;target=candidate;}}
+                if(all!=null)for(int i=0;i<all.Length;i++){var candidate=all[i];if(!NativeObjectAccess.IsActive(candidate)||OwnActor(candidate))continue;float d=Math.Abs(candidate.transform.position.x-info.X);if(d<dist){dist=d;target=candidate;}}
             }
             GameObject nearest=target?target.gameObject:null;
             float buildingDistance=nearest?Math.Abs(nearest.transform.position.x-info.X):TargetProximity.Radius;
             void Consider(Component building)
             {
-                if(!building||!building.gameObject.activeInHierarchy||!TargetProximity.Contains(info.X,building.transform.position.x))return;
+                if(!NativeObjectAccess.IsActive(building)||!TargetProximity.Contains(info.X,building.transform.position.x))return;
                 if(!NativeStructureReader.IsWorldStructure(building))return;
                 float distance=Math.Abs(building.transform.position.x-info.X);
                 if(distance<buildingDistance){buildingDistance=distance;nearest=building.gameObject;}

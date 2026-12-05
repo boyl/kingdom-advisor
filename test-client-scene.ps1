@@ -12,6 +12,7 @@ public class Obj {public int id;public bool activeInHierarchy=true;public int Ge
 public class Unit {public Obj gameObject=new Obj();public Dictionary<Type,Unit> roles=new Dictionary<Type,Unit>();public bool isActiveAndEnabled=false;public static implicit operator bool(Unit u)=>u!=null;}
 $defs
 public static class NativeStructureReader {public static bool IsJavelin(Unit c,bool enabled)=>c.roles.TryGetValue(typeof(JavelinThrower),out var r)&&(!enabled||r.isActiveAndEnabled);}
+public static class NativeObjectAccess {public static bool IsActive(Unit c)=>c!=null&&c.gameObject.activeInHierarchy;}
 public class Reader {
 public static List<Character> characters=new List<Character>();
 static IEnumerable<T> NativeObjects<T>() where T:Unit => characters.OfType<T>();

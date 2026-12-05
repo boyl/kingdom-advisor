@@ -24,6 +24,7 @@ public class Collider {public Bounds bounds=new Bounds();public static implicit 
 public class World {public static Collider GroundCollider;}
 public class ObjectState {public bool activeInHierarchy=true;}
 public class Player {public int playerId;public bool hasLocalAuthority;public Position transform=new Position();public ObjectState gameObject=new ObjectState();public static implicit operator bool(Player p)=>p!=null;}
+public static class NativeObjectAccess {public static long RejectedHandles=>0;public static bool IsActive(Player p)=>p!=null&&p.gameObject.activeInHierarchy;}
 public class Rect {public float x,y,width=1,height=1;}
 public class Camera {public bool isActiveAndEnabled=true;public Rect rect=new Rect();public Position WorldToViewportPoint(Position p)=>new Position{x=p.x,y=p.y};public static implicit operator bool(Camera c)=>c!=null;}
 public class TestLog {public int warnings;public void LogWarning(string message){warnings++;}}
