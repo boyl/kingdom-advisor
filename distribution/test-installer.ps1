@@ -15,7 +15,30 @@ function Assert($condition,$message){if(-not $condition){throw "FAIL: $message"}
 function Run([string[]]$Extra=@()) {& (Join-Path $PSHOME 'pwsh.exe') -NoProfile -File (Join-Path $bundle 'install.ps1') -GamePath $game -NoPause @Extra;return $LASTEXITCODE}
 function LatestBackup {Get-ChildItem (Join-Path $game '.install-backups') -Directory | Where-Object { (Get-Content (Join-Path $_.FullName 'installation.json') -Raw | ConvertFrom-Json).status -eq 'installed' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName}
 function VerifyPayload {foreach($f in $files){Assert ((Get-FileHash (Join-Path $game $f.path)).Hash -eq $f.sha256) ('payload '+$f.path)}}
+$gameAssembly=Join-Path $game 'GameAssembly.dll'
+Set-Content -LiteralPath $gameAssembly 'reviewed game fixture'
+$gameHash=(Get-FileHash -LiteralPath $gameAssembly).Hash
+$manifest|Add-Member NoteProperty gameAssemblySha256 ('0'*64)
+$manifest|ConvertTo-Json -Depth 5|Set-Content (Join-Path $bundle 'manifest.json')
+$code=@(Run)[-1];Assert ($code -ne 0) 'unreviewed game rejected before installation'
+Assert (-not(Test-Path (Join-Path $game '.install-backups'))) 'game rejection creates no backup or installed files'
+Assert (-not(Test-Path (Join-Path $game 'winhttp.dll'))) 'game rejection leaves target untouched'
+$manifest.gameAssemblySha256='invalid'
+$manifest|ConvertTo-Json -Depth 5|Set-Content (Join-Path $bundle 'manifest.json')
+$code=@(Run)[-1];Assert ($code -ne 0) 'invalid game gate rejected'
+$manifest.gameAssemblySha256=$gameHash
+$manifest|ConvertTo-Json -Depth 5|Set-Content (Join-Path $bundle 'manifest.json')
+Remove-Item -LiteralPath $gameAssembly
+$code=@(Run)[-1];Assert ($code -ne 0) 'missing game assembly rejected'
+Set-Content -LiteralPath $gameAssembly 'reviewed game fixture'
 $code=@(Run)[-1];Assert ($code -eq 0) 'fresh installation in Unicode/space paths';VerifyPayload
+$first=LatestBackup
+Set-Content -LiteralPath $gameAssembly 'later game update'
+$code=@(Run @('-Rollback',$first))[-1];Assert ($code -eq 0) 'rollback remains available after game update'
+Set-Content -LiteralPath $gameAssembly 'reviewed game fixture'
+$manifest.PSObject.Properties.Remove('gameAssemblySha256')
+$manifest|ConvertTo-Json -Depth 5|Set-Content (Join-Path $bundle 'manifest.json')
+$code=@(Run)[-1];Assert ($code -eq 0) 'legacy manifest without game gate remains supported'
 $first=LatestBackup;$code=@(Run @('-Rollback',$first))[-1];Assert ($code -eq 0) 'rollback fresh installation';Assert (-not(Test-Path (Join-Path $game 'winhttp.dll'))) 'new root files retired on rollback'
 foreach($path in @('BepInEx/core/old-extra.dll','dotnet/old-runtime.dll','BepInEx/interop/old.dll','BepInEx/cache/old-cache.bin','BepInEx/config/user.cfg','BepInEx/plugins/OtherMod/other.dll','BepInEx/plugins/KingdomAdvisor/KingdomAdvisor.dll','winhttp.dll')){$target=Join-Path $game $path;New-Item -ItemType Directory -Force (Split-Path $target -Parent) | Out-Null;Set-Content $target ('old '+$path)}
 $oldMod=(Get-FileHash (Join-Path $game 'BepInEx/plugins/KingdomAdvisor/KingdomAdvisor.dll')).Hash

@@ -46,6 +46,15 @@ function CheckAccess($Plan,[string]$Destination) {
     $probe=SafePath $Destination ('.install-probe-'+[guid]::NewGuid().ToString('N'))
     try{$stream=[IO.File]::Open($probe,'CreateNew','Write','None');$stream.Dispose()}finally{if(Test-Path -LiteralPath $probe){Remove-Item -LiteralPath $probe -Force}}
 }
+function CheckGameCompatibility($Manifest) {
+    # 老清单保持原行为；受版本约束的预览包在任何备份、提权和写入前校验。
+    if($Manifest.PSObject.Properties.Name -notcontains 'gameAssemblySha256'){return}
+    $expected=[string]$Manifest.gameAssemblySha256
+    if($expected -notmatch '^[0-9A-Fa-f]{64}$'){throw '游戏版本校验清单无效 / Invalid game compatibility hash'}
+    $assembly=SafePath $GamePath 'GameAssembly.dll'
+    if(-not(Test-Path -LiteralPath $assembly -PathType Leaf)){throw '缺少 GameAssembly.dll，请确认游戏目录 / Game assembly missing'}
+    if((Hash $assembly) -ne $expected){throw '当前游戏版本不在本预览包已核对范围，已停止安装且未修改文件 / Game version not verified; installation stopped without changes'}
+}
 function Elevate {
     if($Elevated){throw '提权后仍无权限 / Access denied after elevation'}
     $exe=(Get-Command pwsh.exe -CommandType Application | Select-Object -First 1).Source
@@ -106,6 +115,7 @@ function Main {
         Restore $record $backup $true;Write-Host '回滚完成并校验 / Rollback verified.' -ForegroundColor Green;return
     }
     $manifest=ReadBundle
+    CheckGameCompatibility $manifest
     $plan=@($manifest.files | ForEach-Object {$target=SafePath $GamePath $_.path;[pscustomobject]@{path=$_.path;source=SafePath (Join-Path $script:Root 'payload') $_.path;target=$target;sha256=$_.sha256;previous=if(Test-Path -LiteralPath $target -PathType Leaf){Hash $target}else{$null};grouped=$false;written=$false}})
     try{CheckAccess $plan $GamePath}catch [UnauthorizedAccessException]{Elevate;foreach($file in $plan){if((Hash $file.target) -ne $file.sha256){throw '提权安装结果不一致 / Elevated installation mismatch'}};Write-Host '提权结果已独立验证 / Elevated result verified.';return}
     Install $manifest $plan
