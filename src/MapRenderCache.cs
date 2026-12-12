@@ -58,6 +58,27 @@ namespace KingdomAdvisor
         public MapLabelMetrics[] Labels;
         public List<MapLabelPlacement> Placements;
         public bool[] Placed;
+        private List<MapLabelRequest> requests;
+        private float arrangedLeft=float.NaN;
+        public static float NearbyLeft(float center,float low,float high)=>Math.Clamp(center-130,low,high-260);
+        // 在快照与当前帧间只有可见集合不变时，才可复用地名分组、文字测量和优先级。
+        public static bool SameWindow(List<MapPoint> points,float sampled,float left)
+        {
+            if(sampled==left)return true;
+            if(Math.Abs(sampled-left)>=260)return false;
+            foreach(var p in points)
+                if((p.X>=sampled&&p.X<=sampled+260)!=(p.X>=left&&p.X<=left+260))return false;
+            return true;
+        }
+        public void Position(float left,float length,float width)
+        {
+            if(arrangedLeft==left)return;
+            arrangedLeft=left;
+            for(int i=0;i<requests.Count;i++)requests[i].Anchor=(Points[i].X-left)/length*width;
+            Placements=MapLabelLayout.Arrange(requests,width,4);
+            Array.Clear(Placed,0,Placed.Length);
+            foreach(var item in Placements)Placed[item.Index]=true;
+        }
         public static bool Explored(Snapshot s,float x)=>s.ExploredRanges.Any(r=>x>=r.Item1&&x<=r.Item2);
         public static PreparedMapLayout Build(Snapshot s,MapProjectionKey key,Func<MapPoint,bool> visible,Func<string,MapLabelMetrics> measure)
         {
@@ -72,10 +93,10 @@ namespace KingdomAdvisor
                 string label=MapText.Label(point,key.Player,groups[i].Length,groups[i].Sum(p=>Math.Max(0,p.CampPeople)));
                 var metrics = measure(label);
                 layout.Labels[i] = metrics;
-                requests.Add(new MapLabelRequest{Index=i,Anchor=(point.X-key.Left)/length*key.Width,Width=metrics.Width+4,Priority=MapGrouping.Priority(point)});
+                requests.Add(new MapLabelRequest{Index=i,Width=metrics.Width+4,Priority=MapGrouping.Priority(point)});
             }
-            layout.Placements=MapLabelLayout.Arrange(requests,key.Width,4);
-            foreach(var item in layout.Placements)layout.Placed[item.Index]=true;
+            layout.requests=requests;
+            layout.Position(key.Left,length,key.Width);
             return layout;
         }
     }

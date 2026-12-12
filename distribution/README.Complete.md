@@ -1,10 +1,14 @@
-# 王国顾问：前置与 Mod 整合包（0.6.19）
+# 王国顾问：前置与 Mod 整合包（0.6.20）
 
-本包面向 Windows x64，含 **王国顾问 0.6.19、BepInEx 6.0.0-be.788 + 5b766a3、Il2CppInterop 1.5.3**。两项 Cpp2IL 解析器修订见 `THIRD-PARTY-NOTICES.md`。
+本包面向 Windows x64，含 **王国顾问 0.6.20、BepInEx 6.0.0-be.788 + 5b766a3、Il2CppInterop 1.5.3**。两项 Cpp2IL 解析器修订见 `THIRD-PARTY-NOTICES.md`。
 
 **升级提醒**　如果预览版前置运行正常，请选 ModOnly，仅替换王国顾问 DLL。Complete 会替换整套前置，未包含仅适用于特定游戏版本的神器 Runtime 预览补丁。
 
-0.6.19 加入《法老之地》的坐骑、神器和设施说明，图鉴增至 174 条，人口栏单独统计标枪兵。顾问会跳过失效的游戏对象，并减少地图、文字和图标的重复绘制。面板保留神器名称和坐骑能力冷却，移除“攻击可用”和“特殊能力可用”提示。
+0.6.20 修复了骑行时“附近”地图断续跳动的问题。旧版约每 0.1 秒更新一次跟随位置，现在地图每帧单独读取本地玩家的横坐标。全岛视图、选中地标时的定位、岛屿边缘的显示范围和游戏逻辑保持不变。
+
+图鉴仍收录 174 条中英文内容，含《法老之地》的坐骑、神器和设施。人口栏单独统计标枪兵，面板保留神器名称和坐骑能力冷却。
+
+可选的[地图与菜单验收工具](https://github.com/boyl/kingdom-advisor/tree/v0.6.20/tools/acceptance)单独放在 GitHub，玩家安装包不含这些工具。
 
 ### 安装 PowerShell 7（GitHub 一键安装版需要）
 
@@ -89,7 +93,7 @@ pwsh -NoProfile -File .\install.ps1 -GamePath 'D:\SteamLibrary\steamapps\common\
 
 ## 操作和已知限制
 
-启动游戏后，在 `BepInEx/LogOutput.log` 中查找 `Kingdom Advisor 0.6.19 loaded`，确认新版已加载。
+启动游戏后，在 `BepInEx/LogOutput.log` 中查找 `Kingdom Advisor 0.6.20 loaded`，确认新版已加载。
 
 按 F4 显示或隐藏 HUD，F6 打开设置，F7 打开图鉴。无限钱袋、传送和无限耐力默认关闭，游戏速度默认 1 倍。倒计时只表示昼夜切换时间。
 

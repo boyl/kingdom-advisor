@@ -1,6 +1,10 @@
-# 王国顾问 0.6.19 — Nexus 手动安装
+# 王国顾问 0.6.20 — Nexus 手动安装
 
-手动安装，无需脚本或 PowerShell。0.6.19 加入《法老之地》的坐骑、神器和设施说明，图鉴增至 174 条，人口栏单独统计标枪兵。顾问会跳过失效的游戏对象，并减少地图、文字和图标的重复绘制。面板保留神器名称和坐骑能力冷却，移除“攻击可用”和“特殊能力可用”提示。
+手动安装，无需脚本或 PowerShell。0.6.20 修复了骑行时“附近”地图断续跳动的问题。旧版约每 0.1 秒更新一次跟随位置，现在地图每帧单独读取本地玩家的横坐标。全岛视图、选中地标时的定位、岛屿边缘的显示范围和游戏逻辑保持不变。
+
+图鉴仍收录 174 条中英文内容，含《法老之地》的坐骑、神器和设施。人口栏单独统计标枪兵，面板保留神器名称和坐骑能力冷却。
+
+可选的[地图与菜单验收工具](https://github.com/boyl/kingdom-advisor/tree/v0.6.20/tools/acceptance)单独放在 GitHub，玩家安装包不含这些工具。
 
 ## 选择资源
 
@@ -80,11 +84,11 @@ Complete 回退：退出游戏，将当前 `BepInEx`、`dotnet` 及本次复制�
 
 修订版 #788 曾在 Windows x64、游戏 2.4.2、Unity 6000.0.66f2 环境完成首次生成和重启验证。仅修改 `LibCpp2IL.dll` 和 `Cpp2IL.Core.dll`，其余前置组件来自官方 #788。全部 DLC、联机、其他游戏版本与其他插件组合未完整验证。
 
-对应源码、补丁脚本及完整构建记录可从 [公开 GitHub 资源](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.19) 获取；其中 Complete 下载包含固定版本的第三方源码。源码不安装进游戏。Nexus Complete 包内保留第三方许可证全文和来源说明。
+对应源码、补丁脚本及完整构建记录可从 [公开 GitHub 资源](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.20) 获取；其中 Complete 下载包含固定版本的第三方源码。源码不安装进游戏。Nexus Complete 包内保留第三方许可证全文和来源说明。
 
 ## 操作和已知限制
 
-启动游戏后，在 `BepInEx/LogOutput.log` 中查找 `Kingdom Advisor 0.6.19 loaded`，确认新版已加载。
+启动游戏后，在 `BepInEx/LogOutput.log` 中查找 `Kingdom Advisor 0.6.20 loaded`，确认新版已加载。
 
 按 F4 显示或隐藏 HUD，F6 打开设置，F7 打开图鉴。无限钱袋、传送和无限耐力默认关闭，游戏速度默认 1 倍。倒计时只表示昼夜切换时间。
 

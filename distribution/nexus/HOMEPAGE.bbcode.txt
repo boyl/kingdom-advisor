@@ -1,8 +1,10 @@
 [center][size=6][b]王国顾问 / Kingdom Advisor[/b][/size]
 [size=3]游戏内地图、图鉴、地点说明与资源辅助 / In-game map, catalog, locations and resource assistance[/size][/center]
 
-[b]Nexus 手动安装版 0.6.19[/b]
-0.6.19 加入《法老之地》的坐骑、神器和设施说明，图鉴增至 174 条，人口栏单独统计标枪兵。顾问会跳过失效的游戏对象，并减少地图、文字和图标的重复绘制。面板保留神器名称和坐骑能力冷却，移除“攻击可用”和“特殊能力可用”提示。Nexus 包手动安装，无需 PowerShell。GitHub 另提供一键安装包。
+[b]Nexus 手动安装版 0.6.20[/b]
+0.6.20 修复了骑行时“附近”地图断续跳动的问题。旧版约每 0.1 秒更新一次跟随位置，现在地图每帧单独读取本地玩家的横坐标。全岛视图、选中地标时的定位、岛屿边缘的显示范围和游戏逻辑保持不变。
+
+可选的[url=https://github.com/boyl/kingdom-advisor/tree/v0.6.20/tools/acceptance/map]地图验收工具[/url]单独放在 GitHub，玩家安装包不含这些工具。Nexus 包手动安装，无需 PowerShell。GitHub 另提供一键安装包。
 
 [b]预览版升级[/b]　如果预览版前置运行正常，请选 ModOnly，仅替换王国顾问 DLL。Complete 会替换整套前置，未包含仅适用于特定游戏版本的神器 Runtime 预览补丁。
 
@@ -80,13 +82,15 @@ Windows x64 需要 BepInEx 6 Unity IL2CPP。法老之地内容映射已通过离
 启动异常请附游戏版本、来源、所用资源包名称和 BepInEx/LogOutput.log。不要复制别人的 interop、游戏程序集、配置或存档来解决启动问题。
 
 [size=4][b]源码与第三方许可[/b][/size]
-[url=https://github.com/boyl/kingdom-advisor]项目源码[/url] · [url=https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.19]GitHub 一键安装包与固定第三方源码[/url] · [url=https://github.com/boyl/kingdom-advisor/blob/v0.6.19/distribution/REPRODUCE.md]解析器补丁复现说明[/url]
+[url=https://github.com/boyl/kingdom-advisor]项目源码[/url] · [url=https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.20]GitHub 一键安装包与固定第三方源码[/url] · [url=https://github.com/boyl/kingdom-advisor/blob/v0.6.20/distribution/REPRODUCE.md]解析器补丁复现说明[/url]
 Complete 保留第三方许可证。Nexus 手动包不含脚本或嵌套压缩包，源码和补丁可从上述公开 GitHub Complete 资源获取。
 
 [size=5][b]English installation guide[/b][/size]
-[b]Nexus 0.6.19 uses manual installation. No PowerShell required.[/b] GitHub also offers one-click installers.
+[b]Nexus 0.6.20 uses manual installation. No PowerShell required.[/b] GitHub also offers one-click installers.
 
-Version 0.6.19 adds Pharaoh Lands mounts, artifacts and structures, bringing the catalog to 174 entries. Javelin throwers get a separate population count. Advisor skips invalid game objects and reduces repeated drawing of the map, text and icons. The panel retains artifact names and mount ability cooldowns. The extra attack and special ability prompts have been removed.
+Version 0.6.20 fixes jerky scrolling in the Nearby map while riding. The map now reads the local player's horizontal position each frame, up from about ten updates per second. Full Island view, landmark focus, map boundaries and gameplay are unchanged.
+
+Optional [url=https://github.com/boyl/kingdom-advisor/tree/v0.6.20/tools/acceptance/map]map test tools[/url] are available separately on GitHub. Player packages exclude these tools.
 
 [b]Upgrading from a preview[/b]　If your preview loader is working, choose ModOnly and replace just the Advisor DLL. Complete replaces the loader and does not include the build-specific preview runtime patch for artifacts.
 

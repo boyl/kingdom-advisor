@@ -1,6 +1,10 @@
-# Kingdom Advisor 0.6.19 — Nexus manual installation
+# Kingdom Advisor 0.6.20 — Nexus manual installation
 
-Manual installation requires no scripts or PowerShell. Version 0.6.19 adds Pharaoh Lands mounts, artifacts and structures, bringing the catalog to 174 entries. Javelin throwers get a separate population count. Advisor skips invalid game objects and reduces repeated drawing of the map, text and icons. The panel retains artifact names and mount ability cooldowns. The extra attack and special ability prompts have been removed.
+Manual installation requires no scripts or PowerShell. Version 0.6.20 fixes jerky scrolling in the Nearby map while riding. The map now reads the local player's horizontal position each frame, up from about ten updates per second. Full Island view, landmark focus, map boundaries and gameplay are unchanged.
+
+The 174-entry bilingual catalog includes Pharaoh Lands mounts, artifacts and structures. Javelin throwers have a separate population count. The panel still shows artifact names and mount ability cooldowns.
+
+The optional [map and menu test tools on GitHub](https://github.com/boyl/kingdom-advisor/tree/v0.6.20/tools/acceptance) are available separately from the player packages.
 
 ## Choose one package
 
@@ -76,11 +80,11 @@ Undo Complete: quit, move the current BepInEx/dotnet folders and four installed 
 
 Earlier loader tests on Windows x64, game 2.4.2 and Unity 6000.0.66f2 covered initial generation and restart. Only LibCpp2IL.dll and Cpp2IL.Core.dll are patched; remaining runtime files come from official #788. Other game versions, all DLC, multiplayer and all other-plugin combinations are not fully verified.
 
-Corresponding source archives, patch script and reproduction instructions are available in the [public GitHub release](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.19), whose Complete archive includes pinned third-party sources. Sources are not installed into the game. Nexus Complete retains license texts and component provenance.
+Corresponding source archives, patch script and reproduction instructions are available in the [public GitHub release](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.20), whose Complete archive includes pinned third-party sources. Sources are not installed into the game. Nexus Complete retains license texts and component provenance.
 
 ## Controls and limitations
 
-After launch, look for `Kingdom Advisor 0.6.19 loaded` in `BepInEx/LogOutput.log` to confirm the update.
+After launch, look for `Kingdom Advisor 0.6.20 loaded` in `BepInEx/LogOutput.log` to confirm the update.
 
 Press F4 to toggle the HUD, F6 for settings and F7 for the catalog. Unlimited purse capacity, teleportation and unlimited stamina default to off. Game speed defaults to 1×. The countdown shows time to the next day or night transition.
 

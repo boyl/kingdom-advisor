@@ -57,6 +57,36 @@ public static class MapCacheTests {
   return FormattableString.Invariant($"synthetic points=600 calls=1200 oldMs={oldMs:F3} newMs={timer.Elapsed.TotalMilliseconds:F3} oldBytes={oldBytes} newBytes={newBytes} builds={cache.Builds} hits={cache.Hits}");
  }
  public static string Run(){
+  var local=new PlayerInfo{Local=true,X=13};
+  Check(local.MapX(true)==13,"没有当帧数据时应使用快照");
+  local.NearbyX=14;
+  Check(local.MapX(true)==14&&local.X==13&&local.MapX(false)==13,"全岛或快照坐标被改写");
+  local.Local=false;Check(local.MapX(true)==13,"远端角色错误使用本机坐标");
+  local.Local=true;local.NearbyX=float.PositiveInfinity;Check(local.MapX(true)==13,"非有限坐标未回退");
+  Check(PreparedMapLayout.NearbyLeft(-320,-250,250)==-250&&PreparedMapLayout.NearbyLeft(400,-250,250)==-10,"岛屿限位");
+  var moving=new Snapshot();
+  for(int i=0;i<60;i++)moving.Points.Add(new MapPoint{X=-129+i*4.35f,Name="营地"+i});
+  var window=new MapProjectionKey{Snapshot=moving,Left=-130,Right=130,IslandLeft=-250,FullMap=true,Width=2488,Nearby=true};
+  int calls=0;
+  var last=PreparedMapLayout.Build(moving,window,p=>true,t=>{calls++;return new MapLabelMetrics(t,80,18);});
+  int start=calls;
+  for(int frame=0;frame<=9;frame++){
+    local.NearbyX=frame*.05f;
+    float left=PreparedMapLayout.NearbyLeft(local.MapX(true),-250,250);
+    Check(Math.Abs(left+130-local.NearbyX)<.0001&&PreparedMapLayout.SameWindow(moving.Points,-130,left),"跟随位置或可见范围异常");
+    last.Position(left,260,window.Width);
+    var freshKey=window;freshKey.Left=left;freshKey.Right=left+260;
+    var fresh=PreparedMapLayout.Build(moving,freshKey,p=>true,t=>new MapLabelMetrics(t,80,18));
+    Check(last.Placed.SequenceEqual(fresh.Placed)&&last.Placements.Count==fresh.Placements.Count,"标签状态与当前帧不符");
+    for(int i=0;i<last.Placements.Count;i++){
+      var a=last.Placements[i];var b=fresh.Placements[i];
+      Check(a.Index==b.Index&&a.Row==b.Row&&Math.Abs(a.Left-b.Left)<.001&&a.Width==b.Width,"命中区域与当前视野不符");
+    }
+  }
+  Check(calls==start&&calls>0,"跟随时重复测量地名");
+  moving.Points.Add(new MapPoint{X=130.1f});
+  Check(!PreparedMapLayout.SameWindow(moving.Points,-130,-129.8f)&&!PreparedMapLayout.SameWindow(moving.Points,-129.8f,-130),"边缘出入视野未重新分组");
+  Check(!PreparedMapLayout.SameWindow(moving.Points,-130,200),"瞬移仍复用旧视野");
   var s=new Snapshot();s.ExploredRanges.Add(Tuple.Create(-100f,100f));
   for(int i=0;i<300;i++)s.Points.Add(new MapPoint{Key=i%3==0?"tree":"wall",Name=i%3==0?"树木":"城墙",Category="防御",X=-100+i,CampPeople=i%27==0?2:-1});
   var key=new MapProjectionKey{Snapshot=s,Left=-100,Right=200,IslandLeft=-100,Width=900,FontSize=18,Hidden="",Temporary="",FullMap=true};
@@ -96,7 +126,7 @@ public static class MapCacheTests {
    Check(before.Count==after.Count,"行缓存改变标签放置数量");
    for(int i=0;i<before.Count;i++)Check(before[i].Index==after[i].Index&&before[i].Row==after[i].Row&&before[i].Left==after[i].Left&&before[i].Width==after[i].Width,"行缓存改变标签几何");
   }
-  return "通过：旧算法分组/标签等价、600次命中不重测、全部缓存键失效、探索/全图、筛选、实例隔离及退出复位。";
+  return "通过：附近逐帧跟随与新建布局等价、远端与失效回退、边界变化与瞬移、旧算法分组/标签等价、600次命中不重测、全部缓存键失效、探索/全图、筛选、实例隔离及退出复位。";
  }
 }
 '@

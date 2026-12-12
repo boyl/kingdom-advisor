@@ -6,7 +6,8 @@ $body=($source,$combat|ForEach-Object {[regex]::Replace($_,'(?m)^using [^;]+;\r?
 $body=$body.Replace('internal static class','public static class')
 $model=Get-Content (Join-Path $PSScriptRoot 'src/Model.cs') -Raw
 $plugin=Get-Content (Join-Path $PSScriptRoot 'src/Plugin.cs') -Raw
-$start=$plugin.IndexOf('        private void ReadEnemyDetails()');$end=$plugin.IndexOf('        public void ReadPlayers()', $start)
+$start=$plugin.IndexOf('        private void ReadEnemyDetails()');$end=$plugin.IndexOf("}",$plugin.IndexOf("State.EnemiesAvailable=true;",$start))+1
+if($start -lt 0 -or $end -le $start){throw '未找到敌人读取逻辑的完整边界'}
 $enemyMethod=$plugin.Substring($start,$end-$start)
 Add-Type -TypeDefinition ("using UnityEngine;using Il2CppInterop.Runtime;using KingdomAdvisor;`n"+$model+@'
 namespace UnityEngine {

@@ -1,9 +1,9 @@
 {
-  "version": "0.6.19",
-  "releaseAuthorization": "2026-12-12 用户要求合并预览分支与 HUD 优化，验收结束后授权发布正式版。",
-  "userAcceptance": "用户确认验收完毕，说明已有玩家使用预览版、近期未收到问题反馈。部分 DLC 依据公开资料整理。用户确认不代表逐项实测以下正式版二进制文件。",
-  "acceptedCandidateHash": "CD2C6DD05CEB8C3F15EA7F800C5078A2A91A0E00086410F67716DD39F2DFBF05",
-  "dllHash": "70EA126AFBD3582F60454205A0C085C06D9F45F5B724F12A91AD5645F7C085E0",
+  "version": "0.6.20",
+  "releaseAuthorization": "2026-12-12 用户授权实机验收通过后直接发布正式版 0.6.20，并在 GitHub 同步可选前台验收脚本和 AGENTS.md。",
+  "userAcceptance": "用户明确委托前台验收并同意通过后发布。修复后的地图与菜单由脚本实机复测，正式版另行完成前台键盘操作，未声称用户本人已目测新版。",
+  "acceptedCandidateHash": "0DC0B00C21D3BBD6984D2C459A56D0B66B1F3CD9031A76BFB21461F3D97E998B",
+  "dllHash": "0DC0B00C21D3BBD6984D2C459A56D0B66B1F3CD9031A76BFB21461F3D97E998B",
   "sourceHashes": {
     "src/AssistModel.cs": "A3B8E29D0C946AD3DBE414E89E21CADD287C3D23D7C6AFE2D01B2FA561292150",
     "src/CatalogPresentation.cs": "14B860A7C02046C92CF0E62521F27B8E986EE19A1DC9FB875B204489064955D1",
@@ -18,9 +18,9 @@
     "src/IslandJournal.cs": "2B729DF7F9B4AE8BF19BE1D2A74F27443DDEBC22E04C9F399B39EC9A113CC21E",
     "src/Localization.cs": "77AAF987EB5A47452D1E9668CA8F261966148D587EEC14EAF3855C9AD82E6CAB",
     "src/MapPresentation.cs": "98F2A13117ECEA451490644DDDCD54A51EEB1B79CE5D8C829A4E4445CFD6C2DC",
-    "src/MapRenderCache.cs": "C26EE73DE6CC0934D86889D746AF7B0C1A85499688A3362D64C2C07A2F1753E4",
+    "src/MapRenderCache.cs": "7A2F5B3E654B81FFC4C171F389A6FAB6767F2F02597C33178054ECDB12D18B80",
     "src/MenuState.cs": "05C5A0136AA61B6A23CC59F51DB3041211120BFE5705C0C6ED30811710B099D7",
-    "src/Model.cs": "224AD288E895DF172059071EC9297036EA781C4F5C29828E883E939CDED5A3CA",
+    "src/Model.cs": "26C2A1EC6696E65DEDBB1327A70E688AF6B0EE8F2D00485D06F161D9005BE3E1",
     "src/NativeClockReader.cs": "190D7D6255572E4C94490703B76FB72D6D0B8DD9B412DD1C2236C45DB34C5AB7",
     "src/NativeCombatReader.cs": "894DA2AA2B05BD7B3FB8C73D6C75291A072DAD571FD69ABD916D6007BA4BB8E6",
     "src/NativeObjectAccess.cs": "7FF97EE49890BEFF244D5D459CFDF13CC7D9257A00EC685F6C7EA064D96BB18A",
@@ -29,27 +29,27 @@
     "src/PadInput.cs": "84C798E6A72DE3F67D96EFA3DEBD7E3C0494553F395154343CE7BDD13AE20351",
     "src/PerformanceScanCycle.cs": "39D54D0BE3B52886D5CBECBFF177E4A126060842187FC338FF75DF38299EFA45",
     "src/PerformanceTrace.cs": "43D482E7637E1207452115BE4B44CBAD9B5D9B29837941D0F4DD46FA01B0B091",
-    "src/Plugin.cs": "B9DBEDBF220DB222551325040C70CE7DEB7A6E753029514D66534545A0BB2D48",
+    "src/Plugin.cs": "80FE31E07DE1E235D4047E07B17D0313A52316A19571DCEC77F97A8580DD5ED7",
     "src/SeasonPresentation.cs": "7A935032863E0BE4EB8683EF9C3306CD11227BAB01C6699B46BA2F8600F5236A",
-    "src/View.cs": "27B474AFD4DE1F0EDC83B44B49336D9C6C5F8DE88ED26A126A0DB96AB9DF85E8"
+    "src/View.cs": "83FCD44E7F012BE2E6E57B03F14D8EDB6B7220A86BD54DCB306DDF211C470103"
   },
   "channels": [
     "GitHub",
     "Nexus Mods"
   ],
   "runtime": {
-    "evidence": "docs/acceptance/evidence/release-0619/release-runtime.txt",
-    "formalDifference": "相对已合入 HUD 优化的 0.6.19-preview.2 本地构建，仅 src/Plugin.cs 版本号变化。",
-    "candidateBenchmark": "docs/acceptance/evidence/release-0619/README.md",
-    "status": "0.6.19 Playing, 1 local player, 116 points, faulted=False, movementLeakFrames=0, configuredSpeed=2, actualTimeScale=2",
+    "evidence": "docs/acceptance/evidence/release-0620/release-runtime.txt",
+    "formalDifference": "正式 DLL 即前台键盘短巡检所用制品。另行从同份源码构建地图与菜单验收副本，玩家包不含探针。",
+    "candidateBenchmark": "docs/acceptance/evidence/release-0620/README.md",
+    "status": "0.6.20 Playing, 1 local player, 116 points, faulted=False, movementLeakFrames=0, configuredSpeed=2, actualTimeScale=2",
     "preservedConfigValues": 54,
     "updatedConfigValues": [],
-    "startedUtc": "2026-12-12T10:46:57.2360245Z",
+    "startedUtc": "2026-12-12T11:16:53.0811132Z",
     "expectedSpeed": 2,
     "configValuesHash": "F1351BAFFF11B2D7D0A9A1D6CBBD7EAE899853104B6078BCC9BE315BFA64D345"
   },
   "unverified": [
-    "未在本机逐项验证所有 DLC、神器战斗或双机联机。离线绘制调用对照无法推算实机帧率提升。"
+    "未覆盖全部 DLC、神器战斗、双机联机和实体手柄。本轮地图测量验证视野跟随连续性，未证实整帧提速。"
   ],
   "manual": {
     "releaseAuthorization": "passed",

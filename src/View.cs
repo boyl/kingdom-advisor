@@ -541,21 +541,29 @@ namespace KingdomAdvisor
             // 岛屿固定地点决定比例；移动对象与显示筛选不改变坐标系。
             var extent=stableExtent.Update(s.Points.Select(p=>p.X),s.Left,s.Right,Time.unscaledTime);
             if(extent==null){MapLabel(new Rect(x0,area.y+100,width,0),"地图加载中…",small);return;}
-            float left=extent.Item1,right=extent.Item2,focusX=player.X;
+            float left=extent.Item1,right=extent.Item2,focusX=player.MapX(controller.MapNearby);
             MapPoint focused=null;
             if((controller.MapFocus||controller.Open&&controller.Tab==3)&&controller.Owner==player.Id){var choices=controller.FilteredPoints(s,player);if(choices.Length>0){focused=choices[Math.Clamp(controller.Selected,0,choices.Length-1)];focusX=focused.X;}}
-            if(controller.MapNearby&&right-left>260){left=Math.Max(extent.Item1,Math.Min(focusX-130,extent.Item2-260));right=Math.Min(extent.Item2,left+260);}
+            bool cropped=controller.MapNearby&&right-left>260;
+            if(cropped){left=PreparedMapLayout.NearbyLeft(focusX,extent.Item1,extent.Item2);right=left+260;}
             float length=Math.Max(1,right-left),axisY=area.y+78+rowH*2+10;
             Fill(new Rect(x0,axisY,width,2),border);
             var cache=MapCache(player.Id,hud);
             var projection=new MapProjectionKey{Snapshot=s,Player=player.Id,Left=left,Right=right,IslandLeft=extent.Item1,Width=width,
                 FontSize=lastSize,English=Localization.English,FullMap=settings.FullMap.Value,Trees=settings.Trees.Value,
                 Hidden=settings.HiddenMapTypes.Value,Temporary=controller.MapTemporaryPoint(!hud),Nearby=controller.MapNearby};
+            if(cropped&&focused==null&&player.Local)
+            {
+                float sampled=PreparedMapLayout.NearbyLeft(player.X,extent.Item1,extent.Item2);
+                if(PreparedMapLayout.SameWindow(s.Points,sampled,left)){projection.Left=sampled;projection.Right=sampled+260;}
+            }
             if(!cache.Layout.TryGet(projection,s.ExploredRanges,out var layout))
             {
                 layout=PreparedMapLayout.Build(s,projection,p=>controller.MapPointVisible(p,!hud),MeasureMapPointLabel);
                 cache.Layout.Store(projection,s.ExploredRanges,layout);
             }
+            // 文字、连线、焦点和命中矩形共用同一帧的位置。
+            layout.Position(left,length,width);
             var points=layout.Points;var pointGroups=layout.Groups;var labels=layout.Labels;var placements=layout.Placements;
             // 当前视口内的同一次事件共用指针坐标，不跨玩家或事件保留。
             bool canHover=controller.Device=="键鼠"||controller.PadPointerHover(player.Id);
@@ -606,7 +614,7 @@ namespace KingdomAdvisor
                 Fill(new Rect(px,axisY-3,1,6),muted);
                 if(canHover&&new Rect(px-3,axisY-5,6,12).Contains(pointer)){tip=PointSummary(point,player);if(interactive){if(controller.Device=="手柄")controller.PadMapHit(point,player.Id,new Rect(px-3,axisY-5,6,12),new Rect(px-3,axisY-5,6,12),guiOrigin);else controller.MapHit(point,player.Id);}}
             }
-            projection.Revision=s.EnemiesRevision;projection.Enemies=settings.MapEnemies.Value;
+            projection.Left=left;projection.Right=right;projection.Revision=s.EnemiesRevision;projection.Enemies=settings.MapEnemies.Value;
             var enemyPositions=cache.EnemyPositions;
             if(!cache.Enemies.TryGet(projection,s.ExploredRanges,out var groups))
             {
@@ -633,9 +641,11 @@ namespace KingdomAdvisor
                 if(px!=actual){Fill(new Rect(actual,ey-5,1,3),muted);Fill(new Rect(Math.Min(actual,px),ey-3,Math.Abs(px-actual),1),border);}
                 if(new Rect(px-18,ey-3,36,52).Contains(Event.current.mousePosition))tip=group.Kind+" · "+group.Count+" 只";
             }
-            foreach(var p in s.Players.Where(p=>p.X>=left&&p.X<=right))
+            foreach(var p in s.Players)
             {
-                float px=Mathf.Round(x0+(p.X-left)/length*width);
+                float x=p.MapX(controller.MapNearby);
+                if(x<left||x>right)continue;
+                float px=Mathf.Round(x0+(x-left)/length*width);
                 Fill(new Rect(px-5,axisY-9,10,13),p.Id==player.Id?gold:green);
                 Fill(new Rect(px-8,axisY-13,16,4),p.Id==player.Id?gold:green);
             }

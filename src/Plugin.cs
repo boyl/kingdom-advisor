@@ -17,7 +17,7 @@ namespace KingdomAdvisor
     [BepInPlugin("local.kingdom.advisor","王国顾问 Kingdom Advisor",Version)]
     public sealed class Plugin : BasePlugin
     {
-        public const string Version="0.6.19";
+        public const string Version="0.6.20";
         internal static Plugin Instance;
         internal Settings Settings;
         public override void Load()
@@ -214,6 +214,9 @@ namespace KingdomAdvisor
         public void LateUpdate()
         {
             if(faulted||reader==null)return;
+            var settings=Plugin.Instance.Settings;
+            if(Controller.MapNearby&&settings.Enabled.Value&&(settings.Map.Value||Controller.Open&&Controller.Tab==3)&&reader.State.Playing)
+                reader.ReadNearbyPositions();
             reader.AdvanceStructureScan();
             double now=Time.unscaledTimeAsDouble;
             if(now>=nextClock){using(PerformanceTrace.Active.Measure(PerformanceStage.Clock))reader.ReadClock(now);nextClock=now+0.1;}
@@ -699,6 +702,26 @@ namespace KingdomAdvisor
                 State.Enemies.Add(new EnemyPoint{Id=enemy.GetInstanceID(),Kind=kind,X=transform.position.x});
             }
             State.EnemiesAvailable=true;
+        }
+        private Action nearbyRead;
+        public void ReadNearbyPositions()
+        {
+            foreach(var info in State.Players)info.NearbyX=float.NaN;
+            ReadOptional("nearby-position",nearbyRead??=ReadLocalPositions);
+        }
+        private void ReadLocalPositions()
+        {
+            var m=GetManagers();if(!m||!m.game||!m.kingdom)return;
+            var k=m.kingdom;
+            ReadLocalPosition(k.playerOne);
+            ReadLocalPosition(k.playerTwo);
+        }
+        private void ReadLocalPosition(Player p)
+        {
+            if(!NativeObjectAccess.IsActive(p)||!p.hasLocalAuthority)return;
+            int id=p.playerId;
+            foreach(var info in State.Players)
+                if(info.Local&&info.Id==id){info.NearbyX=p.transform.position.x;return;}
         }
         public void ReadPlayers()
         {

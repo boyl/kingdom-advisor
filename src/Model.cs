@@ -550,6 +550,9 @@ namespace KingdomAdvisor
     public sealed class PlayerInfo
     {
         public int Id,Coins,Gems,Capacity; public bool Local; public float X;
+        // 仅用于本机附近地图显示。玩法判断、探索记录和远端位置继续使用快照 X。
+        public float NearbyX=float.NaN;
+        public float MapX(bool nearby)=>nearby&&Local&&float.IsFinite(NearbyX)?NearbyX:X;
         public readonly Dictionary<int,int> Resources=new Dictionary<int,int>();
         public float ViewX,ViewY,ViewW=1,ViewH=1;
         public float RoadFraction=float.NaN;

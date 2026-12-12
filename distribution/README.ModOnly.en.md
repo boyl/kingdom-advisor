@@ -1,10 +1,14 @@
-# Kingdom Advisor — Mod only (0.6.19)
+# Kingdom Advisor — Mod only (0.6.20)
 
 This package updates Advisor only. If your preview loader works, keep it and replace just the plugin DLL.
 
-Version 0.6.19 adds Pharaoh Lands mounts, artifacts and structures, bringing the catalog to 174 entries. Javelin throwers get a separate population count. Advisor skips invalid game objects and reduces repeated drawing of the map, text and icons. The panel retains artifact names and mount ability cooldowns. The extra attack and special ability prompts have been removed.
+Version 0.6.20 fixes jerky scrolling in the Nearby map while riding. The map now reads the local player's horizontal position each frame, up from about ten updates per second. Full Island view, landmark focus, map boundaries and gameplay are unchanged.
 
-Requires BepInEx 6 Unity IL2CPP for Windows x64. The companion loader uses **#788 + 5b766a3 / Il2CppInterop 1.5.3 with two patched Cpp2IL assemblies**. Stock #738, #782, #785 and #788 may encounter an `AndroidManager / RawPropertyType` error during initial interop generation. For a fresh install or this error, use [KingdomAdvisor-0.6.19-Complete.zip](https://github.com/boyl/kingdom-advisor/releases/download/v0.6.19/KingdomAdvisor-0.6.19-Complete.zip) and the [Complete installation guide](https://github.com/boyl/kingdom-advisor/blob/v0.6.19/distribution/README.Complete.en.md). Complete replaces the loader and does not include the build-specific preview runtime patch for artifacts.
+The 174-entry bilingual catalog includes Pharaoh Lands mounts, artifacts and structures. Javelin throwers have a separate population count. The panel still shows artifact names and mount ability cooldowns.
+
+The optional [map and menu test tools on GitHub](https://github.com/boyl/kingdom-advisor/tree/v0.6.20/tools/acceptance) are available separately from the player packages.
+
+Requires BepInEx 6 Unity IL2CPP for Windows x64. The companion loader uses **#788 + 5b766a3 / Il2CppInterop 1.5.3 with two patched Cpp2IL assemblies**. Stock #738, #782, #785 and #788 may encounter an `AndroidManager / RawPropertyType` error during initial interop generation. For a fresh install or this error, use [KingdomAdvisor-0.6.20-Complete.zip](https://github.com/boyl/kingdom-advisor/releases/download/v0.6.20/KingdomAdvisor-0.6.20-Complete.zip) and the [Complete installation guide](https://github.com/boyl/kingdom-advisor/blob/v0.6.20/distribution/README.Complete.en.md). Complete replaces the loader and does not include the build-specific preview runtime patch for artifacts.
 
 ### Install PowerShell 7 for the GitHub one-click installer
 
@@ -51,7 +55,7 @@ Rollback stops if installed files were modified later. Keep backups until satisf
 
 ## Controls and limitations
 
-After launch, look for `Kingdom Advisor 0.6.19 loaded` in `BepInEx/LogOutput.log` to confirm the update.
+After launch, look for `Kingdom Advisor 0.6.20 loaded` in `BepInEx/LogOutput.log` to confirm the update.
 
 Press F4 to toggle the HUD, F6 for settings and F7 for the catalog. Unlimited purse capacity, teleportation and unlimited stamina default to off. Game speed defaults to 1×. The countdown shows time to the next day or night transition.
 
