@@ -1,3 +1,31 @@
+# 王国顾问 0.6.19 / Kingdom Advisor 0.6.19
+
+- 法老之地新增 29 条中英双语图鉴，共 174 条。补充地图、附近详情、标枪兵统计和树上潜伏者名称。
+- HUD 和地图仅在重绘时提交装饰与文字，合并相邻图标像素，减少同一事件内重复读取指针位置与行高。保留原快捷键、配置键和默认值。
+- 读取神器名称时改用君主持有的类型信息，跳过已失效的对象。移除君主攻击可用提示，保留坐骑能力就绪与冷却提示。
+
+部分 DLC 内容根据公开资料整理，未在本机逐项实测。目前未收到关于这部分内容的问题报告。神器战斗和双机联机的实测覆盖仍有限，此前报告的神器战斗闪退仍可能发生。实际帧率因场景与设备而异。
+
+已有工作正常的 BepInEx 6 Unity IL2CPP 前置可用 **ModOnly**。首次安装可用 **Complete**，沿用 0.6.18 的修订版 BepInEx #788 与两项 Cpp2IL 修订，不含旧预览版针对特定游戏版本的 Runtime 补丁。ModOnly 保留现有前置。
+
+保存并退出游戏，备份原 DLL 和配置。使用 GitHub 包需安装 [PowerShell 7](https://github.com/PowerShell/PowerShell/releases/tag/v7.6.6)，解压后双击 `INSTALL.cmd`，选择含 `KingdomTwoCrowns.exe` 的目录。Nexus 包手动复制，无需 PowerShell。卸载顾问只需移走 `BepInEx/plugins/KingdomAdvisor/`，保留共享前置。
+
+[中文说明与回退方法](https://github.com/boyl/kingdom-advisor/blob/v0.6.19/README.md) · [Nexus 手动安装与目录示意](https://github.com/boyl/kingdom-advisor/blob/v0.6.19/distribution/nexus/README.zh-CN.md)
+
+## English
+
+- Pharaoh Lands adds 29 bilingual catalog entries for a total of 174, with new map and nearby details, a separate javelin thrower count and tree lurker labels.
+- The HUD and map draw decorations and text only during repaint, combine adjacent icon pixels and reuse pointer positions and line heights within each event. Shortcuts, settings keys and defaults are unchanged.
+- The advisor reads the artifact type from the ruler and skips invalid objects. It drops ruler attack availability hints and keeps mount readiness and cooldown indicators.
+
+Some DLC content draws on public sources. We have not tested every entry locally in-game. No issues with those entries have been reported so far. Testing of artifact combat and two-machine multiplayer remains limited. Previously reported crashes during artifact combat may still occur. Frame rates vary by scene and hardware.
+
+Choose **ModOnly** if BepInEx 6 Unity IL2CPP already works. For a fresh installation, **Complete** includes the modified BepInEx #788 distribution and both Cpp2IL fixes from 0.6.18. It excludes the previous preview's game-build-specific Runtime patch. ModOnly leaves the installed loader unchanged.
+
+Save, quit and back up the old DLL and configuration. For GitHub packages, install [PowerShell 7](https://github.com/PowerShell/PowerShell/releases/tag/v7.6.6), extract the ZIP, double-click `INSTALL.cmd` and select the folder containing `KingdomTwoCrowns.exe`. Nexus packages install manually without PowerShell. To uninstall just the advisor, remove only `BepInEx/plugins/KingdomAdvisor/` and retain the shared loader.
+
+[English guide and rollback](https://github.com/boyl/kingdom-advisor/blob/v0.6.19/README.en.md) · [Nexus manual installation and layout](https://github.com/boyl/kingdom-advisor/blob/v0.6.19/distribution/nexus/README.en.md)
+
 # 王国顾问 0.6.18 / Kingdom Advisor 0.6.18
 
 0.6.18 优化全岛和附近地图的文字绘制。地名排版时保存翻译结果和文字尺寸，绘制时复用，每个地名的阴影和正文各画一次。附近模式继续沿用现有的视野跟随和标签排版方式。

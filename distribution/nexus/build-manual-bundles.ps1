@@ -25,6 +25,7 @@ foreach($kind in @('ModOnly','Complete')){
  if((Get-FileHash (Join-Path $stage 'BepInEx/plugins/KingdomAdvisor/KingdomAdvisor.dll')).Hash -ne $approval.dllHash){throw 'Mod hash mismatch'}
  Copy-Item -LiteralPath (Join-Path $docs 'README.zh-CN.md') -Destination (Join-Path $stage 'README.md')
  Copy-Item -LiteralPath (Join-Path $docs 'README.en.md'),(Join-Path $docs 'INSTALLATION.png') -Destination $stage
+ Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination $stage
  if($kind -eq 'Complete'){
   Copy-Item -LiteralPath (Join-Path $base 'licenses') -Destination $stage -Recurse
   Copy-Item -LiteralPath (Join-Path $docs 'THIRD-PARTY-NOTICES.md') -Destination $stage

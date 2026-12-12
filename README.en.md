@@ -1,106 +1,79 @@
-# Kingdom Advisor 0.6.18
+# Kingdom Advisor 0.6.19
 
-In-game advisor for Kingdom Two Crowns. 0.6.18 optimizes map text rendering in both Full Island and Nearby views. Each place label reuses the translated text and dimensions saved during layout. Its shadow and foreground text are each drawn once. Nearby retains its existing camera tracking and label placement.
+[简体中文](README.md) · [Changelog](CHANGELOG.md) · [GitHub Releases](https://github.com/boyl/kingdom-advisor/releases) · [Nexus Mods](https://www.nexusmods.com/kingdomtwocrowns/mods/43?tab=files)
 
-## Download and install
+An in-game overlay for Kingdom Two Crowns. The map shows locations and enemy groups. The advisor tracks resources, population, technology, mount status and the day/night cycle. Approach a building to see costs, stock and upgrade requirements. **Press F6 for settings, F7 for the catalog or F4 to toggle the HUD.**
 
-[GitHub release](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.18) · [Existing Nexus Mods page](https://www.nexusmods.com/kingdomtwocrowns/mods/43?tab=files)
+## What's new in 0.6.19
 
-Nexus now hosts 0.6.18 manual packages uploaded through the API without scripts or a PowerShell requirement: [manual guide](distribution/nexus/README.en.md) and [placement diagram](distribution/nexus/INSTALLATION.png). The table and one-click steps below apply to GitHub 0.6.18 assets only.
+- **Pharaoh Lands** adds 29 bilingual catalog entries, bringing the total to 174. These include seven mounts, four artifacts and 13 kinds of quest locations. The map and nearby panel show the new locations. Javelin throwers have their own population count, and enemy reports identify tree lurkers.
+- **HUD rendering** now draws decorations and text only during repaint. Adjacent pixels in each icon row share a rectangle. Each map event reuses the pointer position and line height for that viewport. Buttons, dragging, location focus and long presses keep their existing controls.
+- **Combat information** now reads the equipped artifact type from the ruler and skips invalid objects. The HUD keeps mount ability readiness and cooldown indicators but drops the ruler's attack and special ability availability hints. Combat mechanics are unchanged.
 
-Choose one archive, not GitHub's automatically generated Source code archives:
+## Choose one package
 
-| Archive | Contents and intended use | Guide |
+The Windows x64 game requires BepInEx 6 for Unity IL2CPP. GitHub's automatic Source code archives are for development.
+
+| Situation | [GitHub 0.6.19](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.19) | Nexus manual package |
 |---|---|---|
-| `KingdomAdvisor-0.6.18-ModOnly.zip` | Mod only; requires an existing working BepInEx 6 Unity IL2CPP Windows x64 installation | [English](distribution/README.ModOnly.en.md) · [中文](distribution/README.ModOnly.md) |
-| `KingdomAdvisor-0.6.18-Complete.zip` | Mod, complete #788 runtime and parser patch; for fresh installs or the AndroidManager / RawPropertyType startup error | [English](distribution/README.Complete.en.md) · [中文](distribution/README.Complete.md) |
+| Working loader, updating only the mod | `KingdomAdvisor-0.6.19-ModOnly.zip` · [Guide](distribution/README.ModOnly.en.md) | `ModOnly-Manual` |
+| First installation or full loader replacement | `KingdomAdvisor-0.6.19-Complete.zip` · [Guide](distribution/README.Complete.en.md) | `Complete-Manual` |
 
-The Complete bundle is a **modified** official BepInEx 6.0.0-be.788 distribution. Only LibCpp2IL.dll and Cpp2IL.Core.dll are patched; corresponding sources, patch script and licenses are included. Stock #738 and #788 failed fresh interop generation locally. See the [compatibility record](docs/acceptance/bepinex-738-compatibility.md).
+**Complete** uses the modified BepInEx 6.0.0-be.788 distribution from 0.6.18. Changes to `LibCpp2IL.dll` and `Cpp2IL.Core.dll` address `AndroidManager / RawPropertyType` errors during initial assembly generation. See the [loader compatibility record](docs/acceptance/bepinex-738-compatibility.md).
 
-### Install PowerShell 7 for the GitHub one-click installer
+**Upgrading from a preview?** This Complete bundle excludes the previous preview's game-build-specific `Il2CppInterop.Runtime.dll` patch. ModOnly replaces only the advisor DLL and leaves your installed loader in place. Avoid reapplying an old build-specific patch after a game update.
 
-Windows 10/11's built-in Windows PowerShell 5.1 cannot run this installer. Windows Terminal does not imply PS7 is installed. Nexus manual packages do not need this step.
+## Install or upgrade
 
-1. **Microsoft's official Windows x64 download:** [PowerShell-7.6.6-win-x64.msi](https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/PowerShell-7.6.6-win-x64.msi), download link verified on November 17, 2026.
-2. Alternative: [official release page](https://github.com/PowerShell/PowerShell/releases/latest) and [Microsoft Windows installation guide](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows). Choose a stable `PowerShell-7.x.x-win-x64.msi` asset, not ARM64, x86, Preview or Source code.
-3. Run the MSI and complete the wizard, retaining the default installation directory and “Add PowerShell to Path” option. PS7 installs alongside Windows PowerShell 5.1.
-4. Close the previous missing-PS7 window, return to the extracted mod folder and double-click **INSTALL.cmd** again. Do not double-click install.ps1 or run inside the ZIP.
-5. If PS7 is still missing, check that Start contains “PowerShell 7”, or that `C:\Program Files\PowerShell\7\pwsh.exe` exists. The launcher checks PATH and the default directory. Include the error message when reporting problems.
-
-1. Quit the game and extract the chosen archive to a normal folder.
-2. Install [PowerShell 7](https://github.com/PowerShell/PowerShell/releases/latest), which is required by the installer and is not bundled.
-3. Double-click `INSTALL.cmd` and select the folder containing `KingdomTwoCrowns.exe` (Steam → Manage → Browse local files).
-4. The installer backs up, copies and verifies files. Windows may request administrator permission for protected folders. Complete replaces old core/runtime files and moves old generated caches into backup, preserving settings, saves and other plugins.
-5. Launch normally. Initial assembly generation may take several minutes. Press F6 for settings or F7 for the catalog.
-
-For manual ModOnly installation, copy its `payload/BepInEx/plugins/KingdomAdvisor/KingdomAdvisor.dll` to the location below. Use the installer for Complete to avoid mixing runtime components.
+1. Save and quit the game. In the Steam library, right-click the game and select **Manage → Browse local files**. The game root is the folder containing `KingdomTwoCrowns.exe`.
+2. Before upgrading, back up the existing advisor DLL and `BepInEx/config/` outside the game folder. Extract the ZIP and follow the instructions for your download.
+   - **GitHub installer** requires [PowerShell 7 for Windows x64](https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/PowerShell-7.6.6-win-x64.msi) ([Microsoft's installation guide](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows)). Double-click the extracted `INSTALL.cmd` and select the game root. The installer backs up and verifies files. Complete replaces the loader and backs up old generated caches while preserving settings, other plugins and saves.
+   - **Nexus manual packages** require no PowerShell. For ModOnly, merge the extracted `BepInEx` folder into the game root and overwrite only the advisor DLL. For Complete, back up the old loader, then follow the [manual guide](distribution/nexus/README.en.md) and [placement diagram](distribution/nexus/INSTALLATION.png) to avoid mixing loader versions.
+3. Launch the game normally. Initial assembly generation may require an internet connection to download Unity libraries and can take several minutes. Press **F6** or **F7** in-game to check the overlay.
 
 ```text
-Kingdom Two Crowns/                  ← Game root
-├─ KingdomTwoCrowns.exe
+Kingdom Two Crowns/
+├─ KingdomTwoCrowns.exe              Original game files
 ├─ KingdomTwoCrowns_Data/
-├─ winhttp.dll                      ← Runtime
-├─ doorstop_config.ini              ← Runtime
-├─ dotnet/                          ← Runtime
-├─ .install-backups/                ← Installer backups
+├─ winhttp.dll                       Shared loader
+├─ doorstop_config.ini
+├─ .doorstop_version
+├─ changelog.txt
+├─ dotnet/
 └─ BepInEx/
-   ├─ core/                         ← Runtime
-   ├─ plugins/
-   │  ├─ KingdomAdvisor/
-   │  │  └─ KingdomAdvisor.dll      ← Required plugin location
-   │  └─ OtherPlugins/              ← Preserved
-   ├─ config/                       ← Generated; preserved on upgrade
-   └─ interop/                      ← Generated locally; not distributed
+   ├─ core/                          Shared loader
+   ├─ plugins/KingdomAdvisor/
+   │  └─ KingdomAdvisor.dll          Advisor plugin
+   ├─ config/                        Generated and preserved on upgrade
+   └─ interop/                       Generated locally by the loader
 ```
 
-Do not copy the payload folder itself or create BepInEx/BepInEx. Both archives include Chinese and English placement diagrams, command-line instructions and rollback instructions.
+To install GitHub ModOnly manually, copy the DLL from `payload/BepInEx/plugins/KingdomAdvisor/` to the location shown above. Leave the outer `payload` folder out of the game directory and avoid creating `BepInEx/BepInEx`.
 
-## Verified scope
-
-Windows x64, game 2.4.2, Unity 6000.0.66f2, IL2CPP. Patched #788 passed fresh generation and gameplay after restart; the user accepted it and the notification removal. Isolated installer tests covered installation, hashes, failure recovery and rollback. Live UAC interaction, other game versions, all DLC and multiplayer combinations have not been individually verified. Other plugins are preserved; their runtime compatibility depends on those plugins.
+**Rollback and removal** require the game to be closed. For a plugin-only update, restore the previous DLL and your backed-up configuration if necessary. After a loader replacement, follow the package guide to restore the full backup. GitHub installer backups are in `.install-backups/` under the game root. To uninstall just the advisor, remove only `BepInEx/plugins/KingdomAdvisor/`. Keep the shared loader, other plugins, settings and saves.
 
 ## Controls
 
-|Input|Action|
+| Input | Action |
 |---|---|
-|F4|Show/hide HUD|
-|F6 / F7|Settings / Catalog|
-|Left stick click|Tap to open/close panel; hold 0.8 s to show/hide HUD. Configurable|
-|Left stick|Character movement, or menu navigation|
-|Right stick|Cursor movement|
-|LB / RB|Switch tabs|
-|LT / RT|List/detail pages, or settings pages|
-|D-pad / A / B|Navigate / Confirm / Back|
-|Map click|Tap to inspect; hold 0.8 s to teleport when enabled|
+| F4 / F6 / F7 | Toggle HUD / Settings / Catalog |
+| Mouse | Drag cards or click a map marker to inspect it. With teleport enabled, hold for 0.8 seconds to teleport or release early to cancel |
+| Left stick click | Tap to open or close the panel. Hold for 0.8 seconds to toggle the HUD. This button is configurable |
+| Left stick / Right stick | Move or navigate the panel / Move the cursor |
+| LB, RB / LT, RT | Change tabs / Turn pages |
+| D-pad, A, B | Navigate, confirm, go back |
 
-Panels can be dragged with the mouse. Release before the teleport timer completes to cancel.
+- **Catalog and map.** Search the catalog in Chinese or English. Switch between Full Island and Nearby and filter markers by type. Hidden locations remain searchable. Show on map temporarily highlights a location without teleporting. The journal keeps the last observations from islands you have left.
+- **Display.** The map, advisor, nearby details and alerts start enabled with transparent backgrounds. The main panel starts at 71% opacity. Use F6 → Display & appearance or Map markers to customize them. The countdown estimates real time at the current game speed. It cannot predict enemy arrival or a safe return time.
+- **Language.** The default follows the game, using Simplified Chinese for Chinese variants and English for other languages. Change it under F6 → Catalog and journal → Language.
+- **Gameplay assists.** Speed defaults to 1×. Unlimited purse capacity, unlimited stamina, teleport and hold to buy are off by default. Hold to buy works in single-player and for the host's local players. Release to stop. New Pharaoh Lands quest interactions are excluded. **Clearing selected resources takes effect immediately without a second prompt.**
 
 ## Compatibility and diagnostics
 
-The 0.6.7 release is based on released 0.6.6. It fixes input release after closing the panel: keyboard/mouse input no longer waits for a gamepad to return to neutral, and release protection clears when the gamepad is released or becomes unavailable. Automated checks, compilation and installation checks passed. The user confirmed normal operation on October 10, 2026; individual close paths and gamepad-specific scenarios have not all been tested in-game. Custom mounts are not included. The Complete bundle includes the documented Cpp2IL compatibility patch.
+The mod compiled against both the earlier game interfaces and those from Unity 6000.3.8f1. Offline tests covered icon rendering, text placement, map hit detection and split-screen layout. Some DLC content draws on public sources. We have not tested every entry locally in-game. No issues with those entries have been reported so far. Testing of artifact combat and two-machine multiplayer remains limited. Previously reported crashes during artifact combat may still occur. Frame rates depend on the scene and hardware.
 
-Single-player was accepted by the user in 0.5.8. The bilingual changes in 0.6.0 include language-resolution tests, complete authored-text coverage checks and in-game screenshots in both languages. Multiplayer remains available, but two-client synchronization and the complete campaign/DLC matrix have not been verified. Other mods may alter costs, purse behavior or input mappings.
+- Settings are stored in `BepInEx/config/local.kingdom.advisor.cfg`. Upgrades retain the existing keys and saved options.
+- The journal and diagnostics are in `BepInEx/config/KingdomAdvisor/`. The mod saves an initial gameplay screenshot. Press F9 for another.
+- If the overlay is missing, try F4 and check `BepInEx/LogOutput.log` for `Kingdom Advisor 0.6.19 loaded`. When reporting an issue, include the game version, package name, steps to reproduce and relevant log lines with personal information removed.
 
-The island journal and diagnostics are stored in BepInEx/config/KingdomAdvisor/. An initial gameplay screenshot is saved; F9 requests an additional screenshot. Automated preview pages are disabled by default.
-
-Source: https://github.com/boyl/kingdom-advisor
-
-Downloads and updates: [GitHub Releases](https://github.com/boyl/kingdom-advisor/releases). Nexus Mods updates use the official upload API.
-
-0.6.6 passed final user acceptance. See [acceptance records](docs/acceptance/building-details-audit.md).
-
-## Catalog and locations
-
-All 145 entries have explicit identity-based pixel icons: object on the left, purpose or trait on the right. Complete patterns differ between entries. Find matching island locations from the catalog; locations show direction, distance, purpose and current interaction state, with links to the catalog and map. Separate buildings keep separate locations. The ridden mount is excluded from purchase locations. Map focus does not teleport.
-
-
-Multiplayer compatibility retains the 0.6.10 joiner scene-entity reading. Automated checks passed; two-machine multiplayer remains unverified.
-
-
-## Day/night clock
-
-0.6.18 optimizes map text rendering in both Full Island and Nearby views. Each place label reuses the translated text and dimensions saved during layout. Its shadow and foreground text are each drawn once. Nearby retains its existing camera tracking and label placement.
-
-Back up the configuration before upgrading. Old category filters migrate to per-type visibility. Hidden locations can still be queried and temporarily highlighted.
-
-Single-player tests covered normal speed, 2x, a short 4x run, sustained pause/resume and nightfall/dawn. Two-machine multiplayer and all language/font/resolution combinations remain incompletely verified. The countdown is not an enemy-arrival or safe-return estimate; return travel is not estimated.
+[MIT license](LICENSE) · [Third-party notices](distribution/THIRD-PARTY-NOTICES.md)

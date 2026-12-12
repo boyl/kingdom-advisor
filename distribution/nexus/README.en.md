@@ -1,11 +1,13 @@
-# Kingdom Advisor 0.6.18 — Nexus manual installation
+# Kingdom Advisor 0.6.19 — Nexus manual installation
 
-Script-free manual packages; PowerShell is not required. 0.6.18 optimizes map text rendering in both Full Island and Nearby views. Each place label reuses the translated text and dimensions saved during layout. Its shadow and foreground text are each drawn once. Nearby retains its existing camera tracking and label placement.
+Manual installation requires no scripts or PowerShell. Version 0.6.19 adds Pharaoh Lands mounts, artifacts and structures, bringing the catalog to 174 entries. Javelin throwers get a separate population count. Advisor skips invalid game objects and reduces repeated drawing of the map, text and icons. The panel retains artifact names and mount ability cooldowns. The extra attack and special ability prompts have been removed.
 
 ## Choose one package
 
 - **ModOnly-Manual**: Advisor only. Requires a working BepInEx 6 Unity IL2CPP Windows x64 installation.
 - **Complete-Manual**: Advisor plus a modified complete BepInEx #788 runtime. For fresh installs or the AndroidManager / RawPropertyType interop generation error. This is not stock official #788.
+
+If your preview loader is working, choose ModOnly and replace just the Advisor DLL. Complete replaces the loader and does not include the build-specific preview runtime patch for artifacts.
 
 ## Find the game folder
 
@@ -72,9 +74,14 @@ Undo Complete: quit, move the current BepInEx/dotnet folders and four installed 
 
 ## Compatibility and sources
 
-Accepted on Windows x64, game 2.4.2, Unity 6000.0.66f2: fresh generation, restart and user gameplay. Only LibCpp2IL.dll and Cpp2IL.Core.dll are patched; remaining runtime files come from official #788. Other game versions, all DLC, multiplayer and all other-plugin combinations are not fully verified.
+Earlier loader tests on Windows x64, game 2.4.2 and Unity 6000.0.66f2 covered initial generation and restart. Only LibCpp2IL.dll and Cpp2IL.Core.dll are patched; remaining runtime files come from official #788. Other game versions, all DLC, multiplayer and all other-plugin combinations are not fully verified.
 
-Corresponding source archives, patch script and reproduction instructions are available in the [public GitHub release](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.18), whose Complete archive includes pinned third-party sources. Sources are not installed into the game. Nexus Complete retains license texts and component provenance.
+Corresponding source archives, patch script and reproduction instructions are available in the [public GitHub release](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.19), whose Complete archive includes pinned third-party sources. Sources are not installed into the game. Nexus Complete retains license texts and component provenance.
 
+## Controls and limitations
 
-Single-player tests covered normal speed, 2x, a short 4x run, sustained pause/resume and nightfall/dawn. Two-machine multiplayer and all language/font/resolution combinations remain incompletely verified. The countdown is not an enemy-arrival or safe-return estimate; return travel is not estimated.
+After launch, look for `Kingdom Advisor 0.6.19 loaded` in `BepInEx/LogOutput.log` to confirm the update.
+
+Press F4 to toggle the HUD, F6 for settings and F7 for the catalog. Unlimited purse capacity, teleportation and unlimited stamina default to off. Game speed defaults to 1×. The countdown shows time to the next day or night transition.
+
+Pharaoh Lands mappings passed offline checks. Some DLC content draws on public sources. We have not tested every entry locally in-game. No issues with those entries have been reported so far. Testing of artifact combat and two-machine multiplayer remains limited. Previously reported crashes during artifact combat may still occur.

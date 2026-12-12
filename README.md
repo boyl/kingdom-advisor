@@ -1,128 +1,81 @@
 [![Downloads](https://img.shields.io/github/downloads/boyl/kingdom-advisor/total?label=Downloads&color=blue)](https://github.com/boyl/kingdom-advisor/releases) [![Stars](https://img.shields.io/github/stars/boyl/kingdom-advisor?label=Stars)](https://github.com/boyl/kingdom-advisor/stargazers) [![Latest Release](https://img.shields.io/github/v/release/boyl/kingdom-advisor?label=Release)](https://github.com/boyl/kingdom-advisor/releases/latest) [![License](https://img.shields.io/github/license/boyl/kingdom-advisor?label=License)](https://github.com/boyl/kingdom-advisor/blob/HEAD/LICENSE)
 
-# 王国顾问 Kingdom Advisor 0.6.18
+# 王国顾问 Kingdom Advisor 0.6.19
 
-《王国：两位君主》游戏内辅助 Mod。0.6.18 优化全岛和附近地图的文字绘制。地名排版时保存翻译结果和文字尺寸，绘制时复用，每个地名的阴影和正文各画一次。附近模式继续沿用现有的视野跟随和标签排版方式。
+[English](README.en.md) · [更新日志](CHANGELOG.md) · [GitHub Releases](https://github.com/boyl/kingdom-advisor/releases) · [Nexus Mods](https://www.nexusmods.com/kingdomtwocrowns/mods/43?tab=files)
 
-## 下载与安装
+《王国：两位君主》的游戏内辅助 Mod。顶部地图显示地点和敌群，左下角显示资源、人口、科技、坐骑和昼夜进度。靠近建筑可查看费用、库存与升级条件。**F6 打开设置，F7 打开图鉴，F4 显示或收起界面。**
 
-[GitHub 正式下载](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.18) · [Nexus Mods 原有条目](https://www.nexusmods.com/kingdomtwocrowns/mods/43?tab=files)
+## 0.6.19 更新
 
-Nexus 已通过 API 更新为 0.6.18 手动安装包（不含脚本、不需要 PowerShell 7）：[中文手动说明](distribution/nexus/README.zh-CN.md) · [安装示意图](distribution/nexus/INSTALLATION.png)。下表与一键安装步骤仅适用于 GitHub 0.6.18 资源。
+- **法老之地**新增 29 条中英双语图鉴，总计 174 条。新增内容包括 7 种坐骑、4 件神器和 13 类任务设施。地图与附近详情补充对应说明，标枪兵单独计数，敌情可识别树上潜伏者。
+- **界面绘制**只在重绘时提交装饰和文字，合并图标中同一行的相邻色块。地图在每次处理输入时复用当前视口的指针位置与行高。按钮、拖动、地图定位和长按仍按原有方式操作。
+- **战斗信息**从君主持有的神器类型读取名称，跳过已失效的对象。保留坐骑能力就绪与冷却提示，移除君主的“攻击可用”和“特殊能力可用”提示。没有更改战斗机制。
 
-两种包任选其一，不要下载 GitHub 自动生成的 Source code 包：
+## 选择安装包
 
-| 资源 | 内容与适用情况 | 安装说明 |
+适用于 Windows x64 版游戏，需要 BepInEx 6 Unity IL2CPP。只选一个包。GitHub 的 Source code 压缩包用于查看源码。
+
+| 安装场景 | [GitHub 0.6.19](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.19) | Nexus 手动版 |
 |---|---|---|
-| `KingdomAdvisor-0.6.18-ModOnly.zip` | 仅本 Mod，适合已有正常工作前置的玩家；不含 BepInEx | [中文](distribution/README.ModOnly.md) · [English](distribution/README.ModOnly.en.md) |
-| `KingdomAdvisor-0.6.18-Complete.zip` | Mod＋完整 #788 前置＋解析器兼容补丁，适合首次安装或遇到 `AndroidManager / RawPropertyType` 启动错误的玩家 | [中文](distribution/README.Complete.md) · [English](distribution/README.Complete.en.md) |
+| 已有正常工作的前置，只更新顾问 | `KingdomAdvisor-0.6.19-ModOnly.zip` · [说明](distribution/README.ModOnly.md) | `ModOnly-Manual` |
+| 首次安装或需要整套更换前置 | `KingdomAdvisor-0.6.19-Complete.zip` · [说明](distribution/README.Complete.md) | `Complete-Manual` |
 
-整合包是基于官方 BepInEx 6.0.0-be.788 的修订包，**并非未修改的官方包**。仅替换 `LibCpp2IL.dll` 与 `Cpp2IL.Core.dll`，包含对应源码、补丁脚本和许可证。纯官方 #738、#788 的首次生成错误已在本机复现；不要将整合包内的修复误认为官方原版已解决。[检测记录](docs/acceptance/bepinex-738-compatibility.md)。
+**Complete** 沿用 0.6.18 的修订版 BepInEx 6.0.0-be.788，修订了 `LibCpp2IL.dll` 和 `Cpp2IL.Core.dll`，用于处理首次生成程序集时的 `AndroidManager / RawPropertyType` 错误。[前置兼容性记录](docs/acceptance/bepinex-738-compatibility.md)
 
-### 安装 PowerShell 7（GitHub 一键安装版需要）
+**从预览版升级时注意**，本版 Complete 不含旧预览包针对特定游戏版本的 `Il2CppInterop.Runtime.dll` 补丁。ModOnly 只替换顾问 DLL，会保留已安装的前置。游戏更新后，请勿直接套用旧版专用补丁。
 
-Windows 10/11 自带的 Windows PowerShell 5.1 不能运行本安装脚本；Windows Terminal 也不代表已安装 PS7。Nexus 手动包不需要此步骤。
+## 安装与升级
 
-1. **直接下载微软官方 Windows x64 安装包：** [PowerShell-7.6.6-win-x64.msi](https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/PowerShell-7.6.6-win-x64.msi)。此下载入口已于 2026-11-17 核对。
-2. 备用入口：[PowerShell 官方发布页](https://github.com/PowerShell/PowerShell/releases/latest) · [微软 Windows 安装指南](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows)。在官方 Assets 中选择稳定版 `PowerShell-7.x.x-win-x64.msi`；本 Mod 适用 Windows x64，不要选 ARM64、x86、Preview 或 Source code。
-3. 双击下载的 MSI，按安装向导完成安装，保留默认安装位置及“Add PowerShell to Path”选项。安装 PS7 不会替换系统 PS5.1。
-4. 安装完成后关闭之前提示缺少 PS7 的窗口，回到已解压的 Mod 文件夹，重新双击 **INSTALL.cmd**。不要直接双击 `install.ps1`，也不要在 ZIP 内运行。
-5. 如果仍提示缺少 PS7，确认开始菜单有“PowerShell 7”，或检查 `C:\Program Files\PowerShell\7\pwsh.exe`；本入口会查找 PATH 和默认安装位置。仍有问题请附错误提示。
-
-### 一键安装
-
-1. 正常退出游戏，解压所选 ZIP 到一个普通文件夹。
-2. 安装 [PowerShell 7](https://github.com/PowerShell/PowerShell/releases/latest)（脚本前置，整合包不包含它）。
-3. 双击 `INSTALL.cmd`，按提示选择含 `KingdomTwoCrowns.exe` 的游戏目录。可以在 Steam → 管理 → 浏览本地文件中找到。
-4. 安装器自动备份、复制并校验文件；受保护目录会请求 Windows 管理员权限。整合包会备份并更换旧核心和运行时、移走旧生成缓存，保留配置、存档及其他插件。
-5. 正常启动游戏。首次生成程序集可能需要数分钟，请等待；**F6** 打开设置，**F7** 打开图鉴。
-
-手动安装 ModOnly：将 `payload/BepInEx/plugins/KingdomAdvisor/KingdomAdvisor.dll` 放到下列路径。整合包优先使用安装器，避免新旧核心混用。
+1. 保存并退出游戏。在 Steam 游戏库中右键游戏，选择“管理 → 浏览本地文件”。能直接看到 `KingdomTwoCrowns.exe` 的目录就是游戏根目录。
+2. 升级前，把原顾问 DLL 和 `BepInEx/config/` 备份到游戏目录之外。解压下载的 ZIP，再按下载渠道安装。
+   - **GitHub 一键安装**需要 [PowerShell 7 Windows x64 安装包](https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/PowerShell-7.6.6-win-x64.msi)（[微软安装说明](https://learn.microsoft.com/zh-cn/powershell/scripting/install/install-powershell-on-windows)）。双击解压后的 `INSTALL.cmd`，选择游戏根目录。安装器会备份并校验文件。Complete 会替换前置并备份旧生成缓存，保留配置、其他插件和存档。
+   - **Nexus 手动安装**无需 PowerShell。ModOnly 将包内 `BepInEx` 合并到游戏根目录，只覆盖顾问 DLL。Complete 请先备份旧前置，再按[手动安装说明](distribution/nexus/README.zh-CN.md)和[目录示意图](distribution/nexus/INSTALLATION.png)放置文件，避免混用新旧核心。
+3. 正常启动游戏。前置首次生成程序集可能需要联网下载 Unity 基础库并等待数分钟。进入游戏后按 **F6** 或 **F7** 检查界面。
 
 ```text
-Kingdom Two Crowns/                  ← 含游戏 EXE 的文件夹
-├─ KingdomTwoCrowns.exe
+Kingdom Two Crowns/
+├─ KingdomTwoCrowns.exe              游戏原有文件
 ├─ KingdomTwoCrowns_Data/
-├─ winhttp.dll                      ← 整合包／前置
-├─ doorstop_config.ini              ← 整合包／前置
-├─ dotnet/                          ← 整合包／前置
-├─ .install-backups/                ← 安装器生成的备份
+├─ winhttp.dll                       共享前置
+├─ doorstop_config.ini
+├─ .doorstop_version
+├─ changelog.txt
+├─ dotnet/
 └─ BepInEx/
-   ├─ core/                         ← 整合包／前置
-   ├─ plugins/
-   │  ├─ KingdomAdvisor/
-   │  │  └─ KingdomAdvisor.dll      ← 本 Mod 的放入位置
-   │  └─ 其他插件/                  ← 保留
-   ├─ config/                       ← 首次运行生成，更新保留
-   └─ interop/                      ← 本机首次生成，不随包分发
+   ├─ core/                          共享前置
+   ├─ plugins/KingdomAdvisor/
+   │  └─ KingdomAdvisor.dll          顾问插件
+   ├─ config/                        运行后生成，升级保留
+   └─ interop/                       前置在本机生成
 ```
 
-不要将 `payload` 文件夹本身放入游戏目录，也不要形成 `BepInEx/BepInEx`。两个包的中英文说明包含完整放置示意、命令行安装和备份回滚方法。
+手动安装 GitHub ModOnly 时，从 `payload/BepInEx/plugins/KingdomAdvisor/` 取出 DLL，放到上图位置。请勿复制 `payload` 外层目录，也不要形成 `BepInEx/BepInEx`。
 
-## 已验收范围
+**回退与卸载**时先退出游戏。只更新过插件可恢复原 DLL，需要时恢复原配置。替换过前置则按随包说明整套回退，GitHub 安装器的备份位于游戏根目录的 `.install-backups/`。卸载顾问只需移走 `BepInEx/plugins/KingdomAdvisor/`，保留共享前置、其他插件、配置与存档。
 
-Windows x64、游戏 2.4.2、Unity 6000.0.66f2、IL2CPP。修复后的 #788 完成首次生成、重启进入游戏及用户验收；本次提示移除也经用户验收。安装脚本的隔离环境安装、哈希验证、失败恢复与回滚检查通过。UAC 实际交互、其他游戏版本、全部 DLC 与联机矩阵未逐项验证。其他插件仍保留，其组合兼容性需要各插件自身支持。
-
-## 功能与默认值
-
-- 顶部透明地图：名称、数量、敌群移动；聚焦显示状态。普通地图短按查看，开启传送后长按0.8秒传送。
-- 左下王国顾问默认开启，附近详情默认开启，放在顾问旁；提供资源、人口、科技和坐骑图标。
-- 顾问、提醒、附近详情默认透明，主界面默认面板；均可配置。卡片可拖动。
-- 图鉴、分类搜索、地点、岛屿记录、分类设置和下拉选项。
-- 无限钱袋、传送、无限耐力默认关闭；速度默认1倍。无限容量关闭即恢复原生拾取及溢出行为。
-- 手动添加资源和直接清空所选资源，无二次确认。普通钱袋显示资源合计，不将原生容量字段误作物理容积。
-
-
-### 显示自定义
-
-- F6 → 地图标记：默认常用清单，可按类别筛选，单击勾选；支持本类全选／全不选、全部显示和恢复默认。旧大类设置自动迁移。
-- 地点列表仍可查询已隐藏目标，并在“在地图查看”时临时定位；关闭或切页清除临时显示。
-- F6 → 显示与外观：地图、顾问、附近详情、提醒、主界面各自的模式与0～100%透明度并排集中显示，支持统一应用。调整滑动条自动启用背景，文字图标保持清晰。
-- 主界面默认不透明度71%，其他信息面板默认无背景；保留已有显式设置，测试记录见 `docs/specs/display-customization.md`。
 ## 操作
 
-|输入|操作|
+| 输入 | 功能 |
 |---|---|
-|F4|收起／显示|
-|F6|设置|
-|F7|图鉴|
-|鼠标|指向、点击、拖动；长按地图传送|
-|按下左摇杆|短按打开／关闭面板；长按0.8秒显示／隐藏整个HUD，可配置|
-|左摇杆|角色移动；面板内导航|
-|右摇杆|常驻光标；启用光标时不控制角色|
-|LB／RB|切页签|
-|LT／RT|翻列表或多页详情；设置按页码翻页|
-|方向键、A、B|导航、确认、返回|
+| F4 / F6 / F7 | 显隐界面 / 设置 / 图鉴 |
+| 鼠标 | 拖动卡片，短按地图标记查看详情。启用传送后长按 0.8 秒传送，提前松开取消 |
+| 按下左摇杆 | 短按开关面板，长按 0.8 秒切换整个界面。可改键 |
+| 左摇杆 / 右摇杆 | 移动角色或在面板导航 / 移动光标 |
+| LB、RB / LT、RT | 切换页签 / 翻页 |
+| 方向键、A、B | 导航、确认、返回 |
 
-键鼠与手柄提示随输入切换，使用统一高对比大光标。
+- **图鉴**支持中英文搜索。地图可切换全岛和附近视图，按类型筛选标记。隐藏的地点仍可在列表中查询。“在地图查看”只临时定位，不会传送。岛屿记录显示离岛前最后一次观察的情报。
+- **显示**默认开启地图、顾问、附近详情和提醒，背景透明。主面板默认不透明度为 71%。在 F6 的“显示与外观”和“地图标记”中调整。昼夜倒计时按当前速度估算，不预测敌群到达或安全返程时间。
+- **语言**默认跟随游戏。中文使用简体中文，其他语言回退英文。可在 F6 → 图鉴与进度 → 语言中切换。
+- **玩法辅助**默认 1 倍速，无限钱袋、无限耐力、传送和长按连续购买均默认关闭。连续购买限单机及房主的本机角色，松手即停，法老之地的新任务交互不参与连续投币。**清空所选资源立即生效，没有二次确认。**
 
-## 配置与诊断
+## 兼容性与诊断
 
-此前版本以正式 0.6.6 为基线：修正关闭面板后的输入释放，键鼠无需等待手柄回中，手柄松开或读取失败后解除保护。自动回归、构建和安装验证已通过，2026-10-10 已获用户验收正常；手柄专项及全部关闭路径未逐项实测。不包含自定义坐骑或 Cpp2IL 加载器修补。
+已在旧版和 Unity 6000.3.8f1 的游戏接口下编译。离线测试覆盖图标、文字位置、地图命中和双人分屏布局。部分 DLC 内容根据公开资料整理，未在本机逐项实测。目前未收到关于这部分内容的问题报告。神器战斗和双机联机的实测覆盖仍有限，此前报告的神器战斗闪退仍可能发生。实际帧率取决于场景和设备。
 
-配置：BepInEx/config/local.kingdom.advisor.cfg。岛屿记录和诊断：BepInEx/config/KingdomAdvisor/。首次进入游戏保存诊断截图，F9 可手动截图；诊断设置默认关闭自动展示页面。
+- 配置文件为 `BepInEx/config/local.kingdom.advisor.cfg`，升级沿用原配置键和已保存的选项。
+- 岛屿记录和诊断位于 `BepInEx/config/KingdomAdvisor/`。进入游戏时自动保存首张截图，按 F9 可再次截图。
+- 若界面没有出现，先按 F4，再检查 `BepInEx/LogOutput.log` 中是否有 `Kingdom Advisor 0.6.19 loaded`。反馈问题时请附游戏版本、使用的安装包、复现步骤和已去除个人信息的相关日志。
 
-本版保持插件标识 local.kingdom.advisor 和已有配置键。不会打包用户配置、存档、游戏程序集或其他 Mod。
-
-## 中英双语
-
-默认自动跟随游戏语言：中文变体使用简体中文，英文与其他语言使用英文。游戏语言未就绪时读取系统语言，无法识别时回退英文。F6 → 图鉴与进度 → 语言，可切换自动／简体中文／English，即时生效。保留原有配置键和记录格式。图鉴在两种显示语言下均可使用中英文搜索。
-
-英文说明：[English README](README.en.md)。
-
-## 验收与发布
-
-0.5.8 已获用户最终验收。0.6.0 增加语言解析、显示文案覆盖检查和双语言实景布局验证；源码、已安装DLL与上传包绑定校验。联机保持开放，双端及全部DLC尚未验证。
-
-下载与更新：[GitHub Releases](https://github.com/boyl/kingdom-advisor/releases)。Nexus Mods 更新使用官方上传 API。
-
-0.6.5 已获用户最终验收，建筑详情与人口统计的验证证据见 [验收文档](docs/acceptance/building-details-audit.md)。
-
-## 图鉴与地点联动
-
-全部145条图鉴使用按身份区分的像素示意图标，左侧主体、右侧用途或特征；不同条目的完整图案不同。选择本岛已有条目可查看地点；地点显示方向、距离、用途和当前交互状态，可打开对应图鉴或在地图定位。同名建筑分别保留，当前骑乘坐骑不列作购买地点。地图定位不会自动传送。
-
-
-联机兼容：沿用 0.6.10 的加入者场景实体读取；自动检查通过，双机真实联机尚未验证。
-
-单人已实测正常速度、2倍、短时4倍、持续暂停与恢复、入夜／黎明切换。双机联机及全部语言／字号／分辨率组合尚未完整复核。倒计时不代表敌人到达或安全返程时间，不含返程估算。
+[MIT 许可证](LICENSE) · [第三方说明](distribution/THIRD-PARTY-NOTICES.md)

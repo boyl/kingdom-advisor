@@ -27,6 +27,7 @@ foreach($kind in @('ModOnly','Complete')){
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "README.$kind.md") -Destination (Join-Path $stage 'README.md')
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "README.$kind.en.md") -Destination (Join-Path $stage 'README.en.md')
     Copy-Item -LiteralPath (Join-Path $repo 'CHANGELOG.md') -Destination $stage
+    Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination $stage
     $payload=Join-Path $stage 'payload'
     New-Item -ItemType Directory -Force (Join-Path $payload 'BepInEx/plugins/KingdomAdvisor') | Out-Null
     Copy-Item -LiteralPath $mod -Destination (Join-Path $payload 'BepInEx/plugins/KingdomAdvisor/KingdomAdvisor.dll')

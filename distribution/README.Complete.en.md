@@ -1,15 +1,17 @@
-# Kingdom Advisor — Complete loader + mod (0.6.18)
+# Kingdom Advisor — Complete loader + mod (0.6.19)
 
-Contains **BepInEx 6.0.0-be.788 + 5b766a3, Il2CppInterop 1.5.3, two patched Cpp2IL assemblies, and Kingdom Advisor 0.6.18**. The in-game mod version is 0.6.18. This is a modified compatibility distribution, not stock official #788. Changes are identified in `THIRD-PARTY-NOTICES.md`.
+For Windows x64. Includes **Kingdom Advisor 0.6.19, BepInEx 6.0.0-be.788 + 5b766a3 and Il2CppInterop 1.5.3**. See `THIRD-PARTY-NOTICES.md` for the two Cpp2IL parser modifications.
 
-Tested on Windows x64, game 2.4.2 / Unity 6000.0.66f2: fresh interop generation, restart, mod loading, catalog and notification removal. Other versions, operating systems, multiplayer and all other-plugin combinations are not fully verified.
+**Upgrading from a preview**　If your preview loader is working, choose ModOnly and replace just the Advisor DLL. Complete replaces the loader and does not include the build-specific preview runtime patch for artifacts.
+
+Version 0.6.19 adds Pharaoh Lands mounts, artifacts and structures, bringing the catalog to 174 entries. Javelin throwers get a separate population count. Advisor skips invalid game objects and reduces repeated drawing of the map, text and icons. The panel retains artifact names and mount ability cooldowns. The extra attack and special ability prompts have been removed.
 
 ### Install PowerShell 7 for the GitHub one-click installer
 
 Windows 10/11's built-in Windows PowerShell 5.1 cannot run this installer. Windows Terminal does not imply PS7 is installed. Nexus manual packages do not need this step.
 
-1. **Microsoft's official Windows x64 download:** [PowerShell-7.6.6-win-x64.msi](https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/PowerShell-7.6.6-win-x64.msi), download link verified on November 17, 2026.
-2. Alternative: [official release page](https://github.com/PowerShell/PowerShell/releases/latest) and [Microsoft Windows installation guide](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows). Choose a stable `PowerShell-7.x.x-win-x64.msi` asset, not ARM64, x86, Preview or Source code.
+1. **Microsoft's official Windows x64 download:** [PowerShell-7.6.6-win-x64.msi](https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/PowerShell-7.6.6-win-x64.msi).
+2. Alternative: [official release page](https://github.com/PowerShell/PowerShell/releases/tag/v7.6.6) and [Microsoft Windows installation guide](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows). Select `PowerShell-7.6.6-win-x64.msi` under Assets.
 3. Run the MSI and complete the wizard, retaining the default installation directory and “Add PowerShell to Path” option. PS7 installs alongside Windows PowerShell 5.1.
 4. Close the previous missing-PS7 window, return to the extracted mod folder and double-click **INSTALL.cmd** again. Do not double-click install.ps1 or run inside the ZIP.
 5. If PS7 is still missing, check that Start contains “PowerShell 7”, or that `C:\Program Files\PowerShell\7\pwsh.exe` exists. The launcher checks PATH and the default directory. Include the error message when reporting problems.
@@ -73,8 +75,10 @@ Rollback verifies current files and stops if later updates modified them. It res
 
 For issues, provide `BepInEx/LogOutput.log`, game version/source and archive name. `sources/patch-788-stage.ps1` reproduces parser changes and is not the install entry point.
 
+## Controls and limitations
 
-Single-player tests covered normal speed, 2x, a short 4x run, sustained pause/resume and nightfall/dawn. Two-machine multiplayer and all language/font/resolution combinations remain incompletely verified. The countdown is not an enemy-arrival or safe-return estimate; return travel is not estimated.
+After launch, look for `Kingdom Advisor 0.6.19 loaded` in `BepInEx/LogOutput.log` to confirm the update.
 
+Press F4 to toggle the HUD, F6 for settings and F7 for the catalog. Unlimited purse capacity, teleportation and unlimited stamina default to off. Game speed defaults to 1×. The countdown shows time to the next day or night transition.
 
-0.6.18 optimizes map text rendering in both Full Island and Nearby views. Each place label reuses the translated text and dimensions saved during layout. Its shadow and foreground text are each drawn once. Nearby retains its existing camera tracking and label placement.
+Pharaoh Lands mappings passed offline checks. Some DLC content draws on public sources. We have not tested every entry locally in-game. No issues with those entries have been reported so far. Testing of artifact combat and two-machine multiplayer remains limited. Previously reported crashes during artifact combat may still occur.

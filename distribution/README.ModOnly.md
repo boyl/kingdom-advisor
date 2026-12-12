@@ -1,19 +1,21 @@
-# 王国顾问：仅 Mod 资源包（0.6.18）
+# 王国顾问：仅 Mod 资源包（0.6.19）
 
-此包仅含Mod，需要已有正常工作的BepInEx IL2CPP前置。0.6.18 优化全岛和附近地图的文字绘制。地名排版时保存翻译结果和文字尺寸，绘制时复用，每个地名的阴影和正文各画一次。附近模式继续沿用现有的视野跟随和标签排版方式。
+本包只更新王国顾问。已装可正常运行的预览版前置时，请保留该前置，仅替换插件 DLL。
+
+0.6.19 加入《法老之地》的坐骑、神器和设施说明，图鉴增至 174 条，人口栏单独统计标枪兵。顾问会跳过失效的游戏对象，并减少地图、文字和图标的重复绘制。面板保留神器名称和坐骑能力冷却，移除“攻击可用”和“特殊能力可用”提示。
 
 ## 前置
 
 需要 BepInEx 6 Unity IL2CPP Windows x64。推荐配套整合包使用的 **#788 + 5b766a3 / Il2CppInterop 1.5.3 + Cpp2IL 属性解析修复**。这是修改过的兼容前置，不是官方原版 #788。官方 #738、#782、#785、#788 仍可能在首次生成时出现 `AndroidManager / RawPropertyType` 空引用；请勿认为直接下载官方 #788 即可解决。
 
-已经正常游玩的玩家可保留现有前置，仅更新此 Mod。新安装或遇到上述错误，请选择配套的 `KingdomAdvisor-0.6.18-Complete.zip`，按照整合包说明安装。Mod 包不会改变加载器。
+首次安装或遇到上述错误时，请下载 [KingdomAdvisor-0.6.19-Complete.zip](https://github.com/boyl/kingdom-advisor/releases/download/v0.6.19/KingdomAdvisor-0.6.19-Complete.zip)，按[整合包说明](https://github.com/boyl/kingdom-advisor/blob/v0.6.19/distribution/README.Complete.md)安装。Complete 会替换前置，未包含仅适用于特定游戏版本的神器 Runtime 预览补丁。
 
 ### 安装 PowerShell 7（GitHub 一键安装版需要）
 
 Windows 10/11 自带的 Windows PowerShell 5.1 不能运行本安装脚本；Windows Terminal 也不代表已安装 PS7。Nexus 手动包不需要此步骤。
 
-1. **直接下载微软官方 Windows x64 安装包：** [PowerShell-7.6.6-win-x64.msi](https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/PowerShell-7.6.6-win-x64.msi)。此下载入口已于 2026-11-17 核对。
-2. 备用入口：[PowerShell 官方发布页](https://github.com/PowerShell/PowerShell/releases/latest) · [微软 Windows 安装指南](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows)。在官方 Assets 中选择稳定版 `PowerShell-7.x.x-win-x64.msi`；本 Mod 适用 Windows x64，不要选 ARM64、x86、Preview 或 Source code。
+1. **直接下载微软官方 Windows x64 安装包：** [PowerShell-7.6.6-win-x64.msi](https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/PowerShell-7.6.6-win-x64.msi)。
+2. 备用入口：[PowerShell 官方发布页](https://github.com/PowerShell/PowerShell/releases/tag/v7.6.6) · [微软 Windows 安装指南](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows)。在该版本的 Assets 下选择 `PowerShell-7.6.6-win-x64.msi`。
 3. 双击下载的 MSI，按安装向导完成安装，保留默认安装位置及“Add PowerShell to Path”选项。安装 PS7 不会替换系统 PS5.1。
 4. 安装完成后关闭之前提示缺少 PS7 的窗口，回到已解压的 Mod 文件夹，重新双击 **INSTALL.cmd**。不要直接双击 `install.ps1`，也不要在 ZIP 内运行。
 5. 如果仍提示缺少 PS7，确认开始菜单有“PowerShell 7”，或检查 `C:\Program Files\PowerShell\7\pwsh.exe`；本入口会查找 PATH 和默认安装位置。仍有问题请附错误提示。
@@ -57,5 +59,10 @@ pwsh -NoProfile -File .\install.ps1 -GamePath 'D:\SteamLibrary\steamapps\common\
 
 故障反馈附 `BepInEx/LogOutput.log`，以及游戏版本、游戏来源、所用前置包。不要附 API Key、存档或账号信息。尚未单独核验所有其他 Mod 的组合兼容性。
 
+## 操作和已知限制
 
-单人已实测正常速度、2倍、短时4倍、持续暂停与恢复、入夜／黎明切换。双机联机及全部语言／字号／分辨率组合尚未完整复核。倒计时不代表敌人到达或安全返程时间，不含返程估算。
+启动游戏后，在 `BepInEx/LogOutput.log` 中查找 `Kingdom Advisor 0.6.19 loaded`，确认新版已加载。
+
+按 F4 显示或隐藏 HUD，F6 打开设置，F7 打开图鉴。无限钱袋、传送和无限耐力默认关闭，游戏速度默认 1 倍。倒计时只表示昼夜切换时间。
+
+法老之地内容映射已通过离线检查。部分 DLC 内容根据公开资料整理，未在本机逐项实测。目前未收到关于这部分内容的问题报告。神器战斗和双机联机的实测覆盖仍有限，此前报告的神器战斗闪退仍可能发生。

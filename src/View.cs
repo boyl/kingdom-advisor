@@ -10,6 +10,7 @@ namespace KingdomAdvisor
         private readonly Settings settings;private readonly AdvisorController controller;
         private GUIStyle text,title,small,dayStyle,button,fillStyle,hudValue,seasonStyle;
         private Font font;private int lastSize;private bool stylesReady;
+        private bool repaint;
         private bool opacityDragging;private int activePanelOpacity=-1;
         private string lastCatalogKey="",lastLocationKey="";
         private readonly StableMapExtent stableExtent=new StableMapExtent();private int extentIsland=-1;
@@ -117,7 +118,14 @@ namespace KingdomAdvisor
             Plugin.Instance.Log.LogInfo("Overlay font: "+FontEvidence);
             lastSize=size;stylesReady=true;
         }
-        private void Fill(Rect rect,Color color){var old=GUI.color;GUI.color=color;GUI.Box(rect,GUIContent.none,fillStyle);GUI.color=old;}
+        private void Fill(Rect rect,Color color)
+        {
+            if(!repaint)return;
+            // 纯装饰不申请 GUI.Box 控件编号，按钮在输入与重绘事件中的编号顺序一致。
+            var old=GUI.color;
+            try{GUI.color=color;fillStyle.Draw(rect,false,false,false,false);}
+            finally{GUI.color=old;}
+        }
         private void PanelFill(Rect rect,Color color){color.a=PanelAppearance.Alpha(color.a,activePanelOpacity);Fill(rect,color);}
         private void Card(Rect rect,bool transparent=false,bool decorated=false)
         {
@@ -156,16 +164,28 @@ namespace KingdomAdvisor
             bool clicked=GUI.Button(rect,label,button)||(GUI.enabled&&controller.PointerButton(rect,guiPlayer,guiOrigin));button.fontSize=originalSize;return clicked;
         }
         private float Label(Rect area,string content,GUIStyle style)
-        {content=Localization.Text(content);float h=style.CalcHeight(new GUIContent(content),area.width);var color=style.normal.textColor;style.normal.textColor=new Color(0,0,0,.85f);GUI.Label(new Rect(area.x+1,area.y+1,area.width,h),content,style);style.normal.textColor=color;GUI.Label(new Rect(area.x,area.y,area.width,h),content,style);return h;}
+        {
+            content=Localization.Text(content);
+            area.height=HudHeight(content,area.width,style);
+            HudLabel(area,content,style);
+            return area.height;
+        }
         private float Row(float x,float y,float width,string content,GUIStyle style)=>Label(new Rect(x,y,width,0),content,style)+4;
         private float HudHeight(string content,float width,GUIStyle style)=>style.CalcHeight(new GUIContent(content),width);
         // 仅用于字体行高测量，包含拉丁字母及 CJK 字形，不是界面文案。
         private const string HudLineProbe="Ag\u738b";
         private void HudLabel(Rect area,string content,GUIStyle style)
         {
-            var color=style.normal.textColor;style.normal.textColor=new Color(0,0,0,.85f);
-            GUI.Label(new Rect(area.x+1,area.y+1,area.width,area.height),content,style);
-            style.normal.textColor=color;GUI.Label(area,content,style);
+            if(!repaint)return;
+            var normal=style.normal;
+            var color=normal.textColor;
+            try
+            {
+                normal.textColor=new Color(0,0,0,.85f);
+                GUI.Label(new Rect(area.x+1,area.y+1,area.width,area.height),content,style);
+            }
+            finally{normal.textColor=color;}
+            GUI.Label(area,content,style);
         }
         private HudTextPage[] HudPages(string key,string target,System.Collections.Generic.IEnumerable<HudTextRow> rows,float width,float height,float pagerHeight,System.Collections.Generic.IEnumerable<HudTextRow> secondColumn=null,float rowGap=HudTextLayout.RowGap)
         {
@@ -220,7 +240,9 @@ namespace KingdomAdvisor
         }
         public void Draw(Snapshot state)
         {
-            if(Event.current.type==EventType.MouseMove||Event.current.type==EventType.MouseDrag)controller.Device="键鼠";
+            var eventType=Event.current.type;
+            repaint=eventType==EventType.Repaint;
+            if(eventType==EventType.MouseMove||eventType==EventType.MouseDrag)controller.Device="键鼠";
             if(!controller.OpacityEditing)opacityDragging=false;
             if(!state.Playing){ClearMapCaches();hudPages.Clear();hudTargets.Clear();stableExtent.Reset();extentIsland=-1;return;}if(!settings.Enabled.Value)return;
             Styles();int previousDepth=GUI.depth;GUI.depth=-200;
@@ -236,10 +258,11 @@ namespace KingdomAdvisor
 
                 DrawHud(new Rect(0,0,viewport.width,viewport.height),state,player);
                 if(controller.Open&&controller.Owner==player.Id)DrawPanel(new Rect(0,0,viewport.width,viewport.height),state,player);
-                var mouse=Input.mousePosition;
-                var pointer=new Vector2(mouse.x-viewport.x,Screen.height-mouse.y-viewport.y);
-                if(controller.Device=="键鼠"){var position=PointerPosition;DrawPointer(new Vector2(Math.Clamp(position.x,0,viewport.width-1),Math.Clamp(position.y,0,viewport.height-1)));}
-                if(controller.PadPointerActive(player.Id))DrawPointer(controller.PadPointer(player.Id)-guiOrigin);
+                if(repaint)
+                {
+                    if(controller.Device=="键鼠"){var position=PointerPosition;DrawPointer(new Vector2(Math.Clamp(position.x,0,viewport.width-1),Math.Clamp(position.y,0,viewport.height-1)));}
+                    if(controller.PadPointerActive(player.Id))DrawPointer(controller.PadPointer(player.Id)-guiOrigin);
+                }
                 GUI.EndGroup();
             }
             }
@@ -247,6 +270,7 @@ namespace KingdomAdvisor
         }
         private void DrawClockProgress(Rect rect,DayClockSnapshot clock)
         {
+            if(!repaint)return;
             Fill(new Rect(rect.x-1,rect.y-1,rect.width+2,rect.height+2),new Color(0,0,0,.8f));
             if(!clock.Available){Fill(rect,border);return;}
             var colors=new[]{muted,gold,new Color(.60f,.39f,.24f),new Color(.31f,.39f,.53f)};
@@ -337,7 +361,6 @@ namespace KingdomAdvisor
             float headerMaximum=settings.ShowPlayerPanel.Value&&!stacked?(viewport.width-48)/2:viewport.width-36;
             width=Math.Min(headerMaximum,Math.Max(width,leftProbe+rightProbe+52));
             float headerLeft=Math.Min(leftProbe,(width-52)*leftProbe/(leftProbe+rightProbe)),headerRight=Math.Min(rightProbe,width-52-headerLeft);
-            var clockRow=HudTextLayout.Metric(clockHeader,countdown,"",width-32,MeasureWidth,MeasureHeight);
             float identityWidth=MeasureWidth(identity)+20;
             float statusTop=8,statusBottom=8,headingGap=6,dayGap=4,clockGap=4;
             float headingH=Math.Max(Math.Max(HudHeight(heading,headerLeft-identityWidth,title),HudHeight(identity,identityWidth,hudValue)),HudHeight(seasonHeader,headerRight,small));
@@ -508,7 +531,8 @@ namespace KingdomAdvisor
             activePanelOpacity=settings.PanelOpacities[OptionId.MapOpacity].Value;
             bool interactive=controller.Open?!hud&&controller.Tab==3:hud;
             if(interactive)controller.BeginMapDraw(player.Id);
-            if(!transparent&&(activePanelOpacity<0||hud||settings.InterfaceTransparent.Value))Card(area);float x0=area.x+18,width=area.width-36,rowH=small.lineHeight+5;
+            if(!transparent&&(activePanelOpacity<0||hud||settings.InterfaceTransparent.Value))Card(area);
+            float x0=area.x+18,width=area.width-36,lineHeight=small.lineHeight,rowH=lineHeight+5;
             MapLabel(new Rect(x0,area.y+14,width-108,0),"岛屿地图 ⇄",title);
             string scope=Localization.Text(controller.MapNearby?"附近 →":"全岛 →");float scopeWidth=Math.Max(98,button.CalcSize(new GUIContent(scope)).x+8);
             if(Button(new Rect(area.x+area.width-scopeWidth-18,area.y+12,scopeWidth,34),scope,transparent))controller.MapNearby=!controller.MapNearby;
@@ -533,31 +557,38 @@ namespace KingdomAdvisor
                 cache.Layout.Store(projection,s.ExploredRanges,layout);
             }
             var points=layout.Points;var pointGroups=layout.Groups;var labels=layout.Labels;var placements=layout.Placements;
+            // 当前视口内的同一次事件共用指针坐标，不跨玩家或事件保留。
+            bool canHover=controller.Device=="键鼠"||controller.PadPointerHover(player.Id);
+            var pointer=canHover?PointerPosition:default;
             float mapContentBottom=axisY+8;
             string tip=focused!=null?PointSummary(focused,player):"";
             foreach(var item in placements)
             {
-                var point=points[item.Index];point.PlayerStates.TryGetValue(player.Id,out var status);
-                var color=MarkerColor(point.Category);
+                var point=points[item.Index];
                 float px=Mathf.Round(x0+(point.X-left)/length*width);
                 float ly=item.Row==0?axisY-rowH-10:item.Row==1?axisY+13:item.Row==2?axisY-rowH*2-10:axisY+rowH+13;
                 var rect=new Rect(Mathf.Round(x0+item.Left),Mathf.Round(ly),item.Width,rowH);
-                mapContentBottom=Math.Max(mapContentBottom,rect.y+small.lineHeight);
-                float anchor=Math.Clamp(px,rect.x+2,rect.xMax-2),connector=item.Row%2==0?rect.yMax-4:rect.y-2;
-                Fill(new Rect(px-1,Math.Min(connector,axisY),2,Math.Abs(axisY-connector)),border);
-                Fill(new Rect(Math.Min(px,anchor),connector,Math.Max(2,Math.Abs(px-anchor)),1),border);
-                var label = labels[item.Index];
-                var textRect = rect;
-                textRect.height = label.Height;
-                var oldColor = small.normal.textColor;
-                small.normal.textColor = color;
-                HudLabel(textRect, label.Text, small);
-                small.normal.textColor = oldColor;
-                Fill(new Rect(px-2,axisY-4,4,9),color);
-                bool hovered=(controller.Device=="键鼠"||controller.PadPointerHover(player.Id))&&(rect.Contains(PointerPosition)||new Rect(px-5,axisY-5,10,14).Contains(PointerPosition));
-                bool selected=focused!=null&&Array.IndexOf(pointGroups[item.Index],focused)>=0;
-                if(hovered||selected)
+                mapContentBottom=Math.Max(mapContentBottom,rect.y+lineHeight);
+                if(repaint)
                 {
+                    var color=MarkerColor(point.Category);
+                    float anchor=Math.Clamp(px,rect.x+2,rect.xMax-2),connector=item.Row%2==0?rect.yMax-4:rect.y-2;
+                    Fill(new Rect(px-1,Math.Min(connector,axisY),2,Math.Abs(axisY-connector)),border);
+                    Fill(new Rect(Math.Min(px,anchor),connector,Math.Max(2,Math.Abs(px-anchor)),1),border);
+                    var label=labels[item.Index];
+                    var textRect=rect;
+                    textRect.height=label.Height;
+                    var normal=small.normal;
+                    var oldColor=normal.textColor;
+                    try{normal.textColor=color;HudLabel(textRect,label.Text,small);}
+                    finally{normal.textColor=oldColor;}
+                    Fill(new Rect(px-2,axisY-4,4,9),color);
+                }
+                bool hovered=canHover&&(rect.Contains(pointer)||new Rect(px-5,axisY-5,10,14).Contains(pointer));
+                bool selected=repaint&&focused!=null&&Array.IndexOf(pointGroups[item.Index],focused)>=0;
+                if(repaint&&(hovered||selected))
+                {
+                    point.PlayerStates.TryGetValue(player.Id,out var status);
                     Fill(new Rect(rect.x,rect.yMax-2,rect.width,1),gold);
                     if(status!=null&&status.HealthMax>0){Fill(new Rect(px-7,axisY+6,14,2),border);Fill(new Rect(px-7,axisY+6,14*Math.Clamp(status.Health/status.HealthMax,0,1),2),gold);}
                 }
@@ -573,7 +604,7 @@ namespace KingdomAdvisor
                 if(layout.Placed[i])continue;
                 var point=points[i];float px=Mathf.Round(x0+(point.X-left)/length*width);
                 Fill(new Rect(px,axisY-3,1,6),muted);
-                if((controller.Device=="键鼠"||controller.PadPointerHover(player.Id))&&new Rect(px-3,axisY-5,6,12).Contains(PointerPosition)){tip=PointSummary(point,player);if(interactive){if(controller.Device=="手柄")controller.PadMapHit(point,player.Id,new Rect(px-3,axisY-5,6,12),new Rect(px-3,axisY-5,6,12),guiOrigin);else controller.MapHit(point,player.Id);}}
+                if(canHover&&new Rect(px-3,axisY-5,6,12).Contains(pointer)){tip=PointSummary(point,player);if(interactive){if(controller.Device=="手柄")controller.PadMapHit(point,player.Id,new Rect(px-3,axisY-5,6,12),new Rect(px-3,axisY-5,6,12),guiOrigin);else controller.MapHit(point,player.Id);}}
             }
             projection.Revision=s.EnemiesRevision;projection.Enemies=settings.MapEnemies.Value;
             var enemyPositions=cache.EnemyPositions;
@@ -589,12 +620,16 @@ namespace KingdomAdvisor
             {
                 float wx=group.X,now=Time.unscaledTime;
                 if(enemyPositions.TryGetValue(group.Id,out var previous))wx=Mathf.Lerp(previous.Item1,group.X,Math.Clamp((now-previous.Item2)*14,0,1));
-                if(Event.current.type==EventType.Repaint)enemyPositions[group.Id]=System.Tuple.Create(wx,now);
+                if(repaint)enemyPositions[group.Id]=System.Tuple.Create(wx,now);
                 float actual=Mathf.Round(Math.Clamp(x0+(wx-left)/length*width,x0+18,x0+width-18));
                 float px=Math.Max(actual,occupied+38);px=Math.Min(x0+width-18,px);occupied=px;
                 float ey=axisY+rowH*2+38;
-                mapContentBottom=Math.Max(mapContentBottom,ey+24+small.lineHeight);
-                EnemyIcon(px,ey,group.Kind);var alignment=small.alignment;small.alignment=TextAnchor.UpperCenter;MapLabel(new Rect(px-18,ey+24,36,0),group.Count.ToString(),small);small.alignment=alignment;
+                mapContentBottom=Math.Max(mapContentBottom,ey+24+lineHeight);
+                if(repaint)
+                {
+                    EnemyIcon(px,ey,group.Kind);var alignment=small.alignment;small.alignment=TextAnchor.UpperCenter;
+                    MapLabel(new Rect(px-18,ey+24,36,0),group.Count.ToString(),small);small.alignment=alignment;
+                }
                 if(px!=actual){Fill(new Rect(actual,ey-5,1,3),muted);Fill(new Rect(Math.Min(actual,px),ey-3,Math.Abs(px-actual),1),border);}
                 if(new Rect(px-18,ey-3,36,52).Contains(Event.current.mousePosition))tip=group.Kind+" · "+group.Count+" 只";
             }
@@ -610,14 +645,14 @@ namespace KingdomAdvisor
             {
                 string probe=Localization.English?"Map · 999 labels overlap · Switch to Nearby":"地图 · 999 处名称密集 · 切换附近查看";
                 float tipWidth=(float)Math.Ceiling(small.CalcSize(new GUIContent(probe)).x)+12;
-                var footer=HudTextLayout.MapFooter(Bounds(area),statusText,AlertText(s,player),alertWidth,small.lineHeight,(value,w)=>HudHeight(value,w,small),tipWidth,mapContentBottom);
+                var footer=HudTextLayout.MapFooter(Bounds(area),statusText,AlertText(s,player),alertWidth,lineHeight,(value,w)=>HudHeight(value,w,small),tipWidth,mapContentBottom);
                 hudMapTip=Rectangle(footer.Tip);hudMapAlertDefault=Rectangle(footer.Alert);
                 hudMapContent=new Rect(area.x,area.y,area.width,Math.Max(0,Math.Min(hudMapTip.y,hudMapAlertDefault.y)-area.y-6));
             }
-            if(tip.Length>0)
+            if(repaint&&tip.Length>0)
             {
-                float tipY=area.y+area.height-small.lineHeight-12;
-                var tipRect=hudMapTip.width>0?hudMapTip:new Rect(x0,tipY,width,small.lineHeight);
+                float tipY=area.y+area.height-lineHeight-12;
+                var tipRect=hudMapTip.width>0?hudMapTip:new Rect(x0,tipY,width,lineHeight);
                 var color=small.normal.textColor;small.normal.textColor=muted;MapLabel(tipRect,hud?statusText:tip,small);small.normal.textColor=color;
             }
         }
@@ -631,6 +666,7 @@ namespace KingdomAdvisor
 
         private void MapLabel(Rect area, string raw, GUIStyle style)
         {
+            if(!repaint)return;
             string text = Localization.Text(raw);
             area.height = style.CalcHeight(new GUIContent(text), area.width);
             HudLabel(area, text, style);
@@ -647,6 +683,7 @@ namespace KingdomAdvisor
         }
         private void HudIcon(float x,float y,string kind)
         {
+            if(!repaint)return;
             string[] pattern=kind switch{
                 "coin"=>new[]{"01110","11111","11011","11111","01110"},
                 "gem"=>new[]{"01110","11111","11111","01110","00100"},
@@ -665,8 +702,23 @@ namespace KingdomAdvisor
                 _=>new[]{"01110","00100","01110","11111","11111"}
             };
             var color=kind=="gem"?new Color(.77f,.56f,.86f):kind=="wheat"?green:gold;
-            for(int row=0;row<pattern.Length;row++)for(int col=0;col<pattern[row].Length;col++)if(pattern[row][col]=='1'){
-                Fill(new Rect(x+col*3+1,y+row*3+1,3,3),new Color(0,0,0,.85f));Fill(new Rect(x+col*3,y+row*3,3,3),color);
+            DrawIcon(x,y,pattern,color,true);
+        }
+        private void DrawIcon(float x,float y,string[] pattern,Color color,bool shadow)
+        {
+            // 只合并同一行的连续实色像素，保留逐行的阴影覆盖顺序。
+            for(int row=0;row<pattern.Length;row++)
+            {
+                var line=pattern[row];
+                for(int col=0;col<line.Length;)
+                {
+                    if(line[col]!='1'){col++;continue;}
+                    int first=col;
+                    while(col<line.Length&&line[col]=='1')col++;
+                    float left=x+first*3,top=y+row*3,width=(col-first)*3;
+                    if(shadow)Fill(new Rect(left+1,top+1,width,3),new Color(0,0,0,.85f));
+                    Fill(new Rect(left,top,width,3),color);
+                }
             }
         }
         private void EnemyIcon(float x,float y,string kind)
@@ -866,8 +918,8 @@ namespace KingdomAdvisor
         }
         private void CatalogIcon(float x,float y,Entry entry)
         {
-            var pattern=CatalogIcons.Pattern(CatalogIcons.Kind(entry));var color=MarkerColor(entry.Category);
-            for(int row=0;row<pattern.Length;row++)for(int col=0;col<pattern[row].Length;col++)if(pattern[row][col]=='1')Fill(new Rect(x+col*3,y+row*3,3,3),color);
+            if(!repaint)return;
+            DrawIcon(x,y,CatalogIcons.Pattern(CatalogIcons.Kind(entry)),MarkerColor(entry.Category),false);
         }
         private static string On(bool value)=>value?"开启":"关闭";
         private void DrawPointer(Vector2 position)

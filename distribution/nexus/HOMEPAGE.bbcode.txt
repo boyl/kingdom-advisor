@@ -1,13 +1,15 @@
 [center][size=6][b]王国顾问 / Kingdom Advisor[/b][/size]
 [size=3]游戏内地图、图鉴、地点说明与资源辅助 / In-game map, catalog, locations and resource assistance[/size][/center]
 
-[b]当前 Nexus 下载：0.6.18 手动安装版[/b]
-游戏内插件版本为 0.6.18。0.6.18 优化全岛和附近地图的文字绘制。地名排版时保存翻译结果和文字尺寸，绘制时复用，每个地名的阴影和正文各画一次。附近模式继续沿用现有的视野跟随和标签排版方式。Nexus 包不含自动安装脚本，不需要 PowerShell 7。GitHub 另外保留一键安装版，请按照各自下载包内的说明操作。
+[b]Nexus 手动安装版 0.6.19[/b]
+0.6.19 加入《法老之地》的坐骑、神器和设施说明，图鉴增至 174 条，人口栏单独统计标枪兵。顾问会跳过失效的游戏对象，并减少地图、文字和图标的重复绘制。面板保留神器名称和坐骑能力冷却，移除“攻击可用”和“特殊能力可用”提示。Nexus 包手动安装，无需 PowerShell。GitHub 另提供一键安装包。
+
+[b]预览版升级[/b]　如果预览版前置运行正常，请选 ModOnly，仅替换王国顾问 DLL。Complete 会替换整套前置，未包含仅适用于特定游戏版本的神器 Runtime 预览补丁。
 
 [size=4][b]功能[/b][/size]
 [list]
 [*]顶部地图：查看建筑、坐骑、敌群与资源位置，显示数量、方向和焦点信息。
-[*]图鉴：145 条中英文内容、身份像素图标、搜索与分类；可联动本岛地点和地图。
+[*]图鉴：174 条中英文内容、身份像素图标、搜索与分类；可联动本岛地点和地图。
 [*]附近详情：对象作用、费用、升级、隐士改造条件及原生交互状态。
 [*]王国顾问与岛屿记录：资源、人口、科技、坐骑及岛屿信息。
 [*]可选辅助：资源添加/清空、无限钱袋、传送、无限耐力和速度调整。无限钱袋、传送和无限耐力默认关闭，速度默认 1 倍。
@@ -73,16 +75,20 @@ F4：显示/隐藏 HUD；F6：设置；F7：图鉴。
 地图短按查看；开启传送后长按 0.8 秒传送。辅助功能按需开启。
 
 [size=4][b]兼容范围与排障[/b][/size]
-已验收 Windows x64、游戏 2.4.2、Unity 6000.0.66f2、IL2CPP。修复后的 #788 完成首次生成、重启和用户游玩验收。全部 DLC、联机、其他游戏版本及其他插件组合尚未完整验证。
+Windows x64 需要 BepInEx 6 Unity IL2CPP。法老之地内容映射已通过离线检查。部分 DLC 内容根据公开资料整理，未在本机逐项实测。目前未收到关于这部分内容的问题报告。神器战斗和双机联机的实测覆盖仍有限，此前报告的神器战斗闪退仍可能发生。
 纯官方 #738 或 #788 仍可能出现 AndroidManager / RawPropertyType 错误；此问题需要 Complete 包中的解析器修复，而不只是替换王国顾问 DLL。
 启动异常请附游戏版本、来源、所用资源包名称和 BepInEx/LogOutput.log。不要复制别人的 interop、游戏程序集、配置或存档来解决启动问题。
 
 [size=4][b]源码与第三方许可[/b][/size]
-[url=https://github.com/boyl/kingdom-advisor]项目源码[/url] · [url=https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.18]GitHub 一键安装包与固定第三方源码[/url] · [url=https://github.com/boyl/kingdom-advisor/blob/v0.6.18/distribution/REPRODUCE.md]解析器补丁复现说明[/url]
+[url=https://github.com/boyl/kingdom-advisor]项目源码[/url] · [url=https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.19]GitHub 一键安装包与固定第三方源码[/url] · [url=https://github.com/boyl/kingdom-advisor/blob/v0.6.19/distribution/REPRODUCE.md]解析器补丁复现说明[/url]
 Complete 保留第三方许可证。Nexus 手动包不含脚本或嵌套压缩包，源码和补丁可从上述公开 GitHub Complete 资源获取。
 
 [size=5][b]English installation guide[/b][/size]
-[b]Nexus 0.6.18 packages use manual installation. No automatic installer or PowerShell 7 is required.[/b] The plugin reports 0.6.18. 0.6.18 optimizes map text rendering in both Full Island and Nearby views. Each place label reuses the translated text and dimensions saved during layout. Its shadow and foreground text are each drawn once. Nearby retains its existing camera tracking and label placement. GitHub separately retains the one-click installation packages.
+[b]Nexus 0.6.19 uses manual installation. No PowerShell required.[/b] GitHub also offers one-click installers.
+
+Version 0.6.19 adds Pharaoh Lands mounts, artifacts and structures, bringing the catalog to 174 entries. Javelin throwers get a separate population count. Advisor skips invalid game objects and reduces repeated drawing of the map, text and icons. The panel retains artifact names and mount ability cooldowns. The extra attack and special ability prompts have been removed.
+
+[b]Upgrading from a preview[/b]　If your preview loader is working, choose ModOnly and replace just the Advisor DLL. Complete replaces the loader and does not include the build-specific preview runtime patch for artifacts.
 
 [b]Choose one:[/b]
 [list]
@@ -107,13 +113,10 @@ Do not create an extra enclosing folder or BepInEx/BepInEx, and do not place the
 
 [b]Rollback:[/b] Quit, move current loader folders/root files to a separate backup, then restore the pre-installation backup. For a fresh install, move out the files added by Complete. Uninstall only Advisor by moving out BepInEx/plugins/KingdomAdvisor; keep the loader needed by other plugins.
 
-[b]Features:[/b] In-game map, 145-entry bilingual catalog with distinct icons, linked locations, nearby costs/upgrades/hermit conversions, kingdom information and island journal. Optional resource controls, purse capacity, stamina, teleportation and speed settings. Unlimited purse, stamina and teleportation are off by default; speed is 1x. Keyboard/mouse and gamepad navigation are supported.
+[b]Controls[/b]　F4 toggles the HUD, F6 opens settings and F7 opens the catalog. Press L3 to toggle the panel. Hold L3 for 0.8 seconds to show or hide the HUD.
 
-[b]Verified scope:[/b] Windows x64, game 2.4.2, Unity 6000.0.66f2 IL2CPP: fresh generation, restart and user gameplay accepted. Other game versions, all DLC, multiplayer and all other-plugin combinations are not fully verified. Report issues with the game version/source, package name and BepInEx/LogOutput.log.
+[b]Features[/b]　In-game map, 174-entry bilingual catalog with distinct icons, linked locations, nearby costs/upgrades/hermit conversions, kingdom information and island journal. Optional resource controls, purse capacity, stamina, teleportation and speed settings. Unlimited purse, stamina and teleportation are off by default; speed is 1x. Keyboard/mouse and gamepad navigation are supported.
+
+[b]Compatibility[/b]　Requires BepInEx 6 Unity IL2CPP for Windows x64. Pharaoh Lands mappings passed offline checks. Some DLC content draws on public sources. We have not tested every entry locally in-game. No issues with those entries have been reported so far. Testing of artifact combat and two-machine multiplayer remains limited. Previously reported crashes during artifact combat may still occur. Report issues with the game version/source, package name and BepInEx/LogOutput.log.
 
 [b]Sources:[/b] Public GitHub links above provide the project, pinned third-party sources and patch reproduction instructions. Nexus Complete retains licenses, without scripts or nested archives.
-
-单人已实测正常速度、2倍、短时4倍、持续暂停与恢复、入夜／黎明切换。双机联机及全部语言／字号／分辨率组合尚未完整复核。倒计时不代表敌人到达或安全返程时间，不含返程估算。
-
-
-Single-player tests covered normal speed, 2x, a short 4x run, sustained pause/resume and nightfall/dawn. Two-machine multiplayer and all language/font/resolution combinations remain incompletely verified. The countdown is not an enemy-arrival or safe-return estimate; return travel is not estimated.

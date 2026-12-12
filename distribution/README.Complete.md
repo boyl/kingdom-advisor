@@ -1,15 +1,17 @@
-# 王国顾问：前置与 Mod 整合包（0.6.18）
+# 王国顾问：前置与 Mod 整合包（0.6.19）
 
-包含 **BepInEx 6.0.0-be.788 + 5b766a3、Il2CppInterop 1.5.3、Cpp2IL 属性解析修复、王国顾问 0.6.18**。游戏内 Mod 版本为 0.6.18。修改过的两个解析器 DLL 已在 `THIRD-PARTY-NOTICES.md` 标明，不能称为官方原版。
+本包面向 Windows x64，含 **王国顾问 0.6.19、BepInEx 6.0.0-be.788 + 5b766a3、Il2CppInterop 1.5.3**。两项 Cpp2IL 解析器修订见 `THIRD-PARTY-NOTICES.md`。
 
-历史前置验收：Windows x64、游戏 2.4.2、Unity 6000.0.66f2；空缓存首次生成、重启、Mod 加载、图鉴及操作提示移除。其他游戏版本、系统、联机与所有插件组合尚未完整验证。
+**升级提醒**　如果预览版前置运行正常，请选 ModOnly，仅替换王国顾问 DLL。Complete 会替换整套前置，未包含仅适用于特定游戏版本的神器 Runtime 预览补丁。
+
+0.6.19 加入《法老之地》的坐骑、神器和设施说明，图鉴增至 174 条，人口栏单独统计标枪兵。顾问会跳过失效的游戏对象，并减少地图、文字和图标的重复绘制。面板保留神器名称和坐骑能力冷却，移除“攻击可用”和“特殊能力可用”提示。
 
 ### 安装 PowerShell 7（GitHub 一键安装版需要）
 
 Windows 10/11 自带的 Windows PowerShell 5.1 不能运行本安装脚本；Windows Terminal 也不代表已安装 PS7。Nexus 手动包不需要此步骤。
 
-1. **直接下载微软官方 Windows x64 安装包：** [PowerShell-7.6.6-win-x64.msi](https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/PowerShell-7.6.6-win-x64.msi)。此下载入口已于 2026-11-17 核对。
-2. 备用入口：[PowerShell 官方发布页](https://github.com/PowerShell/PowerShell/releases/latest) · [微软 Windows 安装指南](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows)。在官方 Assets 中选择稳定版 `PowerShell-7.x.x-win-x64.msi`；本 Mod 适用 Windows x64，不要选 ARM64、x86、Preview 或 Source code。
+1. **直接下载微软官方 Windows x64 安装包：** [PowerShell-7.6.6-win-x64.msi](https://github.com/PowerShell/PowerShell/releases/download/v7.6.6/PowerShell-7.6.6-win-x64.msi)。
+2. 备用入口：[PowerShell 官方发布页](https://github.com/PowerShell/PowerShell/releases/tag/v7.6.6) · [微软 Windows 安装指南](https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows)。在该版本的 Assets 下选择 `PowerShell-7.6.6-win-x64.msi`。
 3. 双击下载的 MSI，按安装向导完成安装，保留默认安装位置及“Add PowerShell to Path”选项。安装 PS7 不会替换系统 PS5.1。
 4. 安装完成后关闭之前提示缺少 PS7 的窗口，回到已解压的 Mod 文件夹，重新双击 **INSTALL.cmd**。不要直接双击 `install.ps1`，也不要在 ZIP 内运行。
 5. 如果仍提示缺少 PS7，确认开始菜单有“PowerShell 7”，或检查 `C:\Program Files\PowerShell\7\pwsh.exe`；本入口会查找 PATH 和默认安装位置。仍有问题请附错误提示。
@@ -85,8 +87,10 @@ pwsh -NoProfile -File .\install.ps1 -GamePath 'D:\SteamLibrary\steamapps\common\
 
 如报错，请附 `BepInEx/LogOutput.log`，游戏版本与来源，以及整合包名称。`sources/patch-788-stage.ps1` 仅用于复现解析器改动，不是用户安装入口。
 
+## 操作和已知限制
 
-单人已实测正常速度、2倍、短时4倍、持续暂停与恢复、入夜／黎明切换。双机联机及全部语言／字号／分辨率组合尚未完整复核。倒计时不代表敌人到达或安全返程时间，不含返程估算。
+启动游戏后，在 `BepInEx/LogOutput.log` 中查找 `Kingdom Advisor 0.6.19 loaded`，确认新版已加载。
 
+按 F4 显示或隐藏 HUD，F6 打开设置，F7 打开图鉴。无限钱袋、传送和无限耐力默认关闭，游戏速度默认 1 倍。倒计时只表示昼夜切换时间。
 
-0.6.18 优化全岛和附近地图的文字绘制。地名排版时保存翻译结果和文字尺寸，绘制时复用，每个地名的阴影和正文各画一次。附近模式继续沿用现有的视野跟随和标签排版方式。
+法老之地内容映射已通过离线检查。部分 DLC 内容根据公开资料整理，未在本机逐项实测。目前未收到关于这部分内容的问题报告。神器战斗和双机联机的实测覆盖仍有限，此前报告的神器战斗闪退仍可能发生。
