@@ -1,72 +1,64 @@
 version=0.6.19
-utc=2026-12-12T10:30:39.6515399Z
-gameState=Menu
+utc=2026-12-12T10:47:52.9389210Z
+gameState=Playing
 overlayOpen=False
 mapFocus=False
 holdActive=False
 releaseGuardCount=0
-playing=False
+playing=True
 online=False
 island=3
-day=0
-points=0
-worldReadMaxMs=2.236
-font=not initialised
+day=199
+points=116
+worldReadMaxMs=427.647
+font=Microsoft YaHei sampleWidth=158.99 lineHeight=24
 faulted=False
 disabledMovementMaps=0
 movementLeakFrames=0
 languagePreference=0
 languageCode=zh
 displayLanguage=zh-CN
-configuredSpeed=0
-actualTimeScale=0
-gameplayRuleWrites=0
+configuredSpeed=2
+actualTimeScale=2
+gameplayRuleWrites=4
 teleports=0
 resourceAdds=0
 error=
-localPlayers=0
-season= seasonDay=-1 nextSeason= remainingDays=-1
+localPlayers=1
+season=Spring seasonDay=199 nextSeason=Summer remainingDays=9
 continuousPurchaseEnabled=True active=0 restarts=0
-continuousPurchaseCalls=0 held=0 down=0 touch=0 nativeAfter=0 traceCount=0 recorded=0
+continuousPurchaseCalls=1021 held=0 down=0 touch=0 nativeAfter=1021 traceCount=2 recorded=2
 continuousPurchaseTraceReadErrors=0
 hud.version=0.6.19
 hud.device=keyboard
-hud.font=0 language=zh-CN
-hud.advisor=(x:0.00, y:0.00, width:0.00, height:0.00) bottom=0 legacyDefaultBottom=0
-hud.detail=(x:0.00, y:0.00, width:0.00, height:0.00) pages=0
-hud.alert=(x:0.00, y:0.00, width:0.00, height:0.00)
-hud.footerTop=0 hintHeight=0
-hud.rows=0 pages=0 columns=0
-hud.day=
+hud.font=18 language=zh-CN
+hud.advisor=(x:18.00, y:860.92, width:492.77, height:513.08) bottom=1374 legacyDefaultBottom=1374
+hud.detail=(x:522.77, y:860.92, width:492.77, height:93.16) pages=1
+hud.alert=(x:324.00, y:246.00, width:492.77, height:29.12)
+hud.footerTop=1390 hintHeight=0
+hud.rows=16 pages=1 columns=1
+hud.day=岛 3 · 第 199 天\n春季 · 距夏季 9 天\n草地复苏，恢复农耕。
 hud.opacity=0 identityInHeader=True rowGap=5
-mapLayoutBuilds=0
-mapLayoutHits=0
-mapEnemyBuilds=0
-mapEnemyHits=0
-hud.roadTop=0
+mapLayoutBuilds=23
+mapLayoutHits=1973
+mapEnemyBuilds=210
+mapEnemyHits=1786
+hud.roadTop=828
 previewCaptureEnabled=False hudPreviewTarget=none
-clockState=Unavailable clockPhase=Dawn clock=unavailable untilDawn=False remainingSeconds= progress=0 client=False clockUnavailable=not-ready
+clockState=Running clockPhase=Day clock=12:57 untilDawn=False remainingSeconds=42.68898423479521 progress=0.3525917927424113 client=False clockUnavailable=
 rejectedNativeHandles=0
-performanceFrames=2400
-performanceStableFrames=0
-performanceStableFrameP95Ms=0.000
-performanceStableFrameMaxMs=0.000
-performanceStableWorldMaxMs=0.000
-performanceStableGuiMaxMs=0.000
-performanceStableDiagnosticsMaxMs=0.000
-performanceManagedGc0=0
+performanceFrames=1826
+performanceStableFrames=837
+performanceStableFrameP95Ms=39.525
+performanceStableFrameMaxMs=81.585
+performanceStableWorldMaxMs=51.614
+performanceStableGuiMaxMs=29.403
+performanceStableDiagnosticsMaxMs=32.935
+performanceManagedGc0=7
 performanceWarmupSeconds=5.000
-uiBlockedReason=not-playing
+uiBlockedReason=none
 nativeP2Playing=False
-nativePlayer=0 active=True local=True
-nativePlayer=1 active=False local=True
-population=工匠 0
-population=弓手 0
-population=侍从 0
-population=骑士 0
-population=农民 0
-population=游民 0
-populationTotal=0
-biome=
+populationTotal=249
+biome=OakAndBirch
 entityReadSource=manager
-enemiesAvailable=False enemies=0 camps=0
+enemiesAvailable=True enemies=0 camps=2

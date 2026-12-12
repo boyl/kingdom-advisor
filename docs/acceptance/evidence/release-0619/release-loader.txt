@@ -1,0 +1,5 @@
+[Info   :   BepInEx] Running under Unity 6000.3.8f1
+[Info   :王国顾问 Kingdom Advisor] Kingdom Advisor 0.6.19 loaded; automatic in-game overlay; gameplay rule writes=0.
+[Info   :   BepInEx] Loading [Local Advisor Test 1.0.0]
+[Message:   BepInEx] Chainloader startup complete
+[Info   :王国顾问 Kingdom Advisor] Screenshot saved: first-gameplay.png

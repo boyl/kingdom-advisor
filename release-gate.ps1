@@ -31,17 +31,13 @@ foreach($script in @('test.ps1','test-day-clock.ps1','test-clock-reader.ps1','te
     & $pwsh -NoProfile -File (Join-Path $root $script) @options
     if($LASTEXITCODE -ne 0){throw "自动门禁失败：$script"}
 }
+if($approval.manual.releaseAuthorization -ne 'passed' -or $approval.manual.userAcceptance -ne 'passed'){throw '缺少正式发布授权或用户验收记录。'}
 $pending=@($approval.manual.PSObject.Properties | Where-Object Value -ne 'passed')
 if($pending.Count){throw ('人工验收未完成，禁止发布：'+(($pending | ForEach-Object Name)-join ', '))}
-$installed=Join-Path $GamePath 'BepInEx/plugins/KingdomAdvisor/KingdomAdvisor.dll'
-if((Get-FileHash -LiteralPath $installed).Hash -ne $approval.dllHash){throw '已安装副本不是已验收制品。'}
-$runtime=Get-Content -LiteralPath (Join-Path $GamePath 'BepInEx/config/KingdomAdvisor/runtime.txt')
-if($runtime -notcontains ('version='+$approval.version) -or $runtime -notcontains 'faulted=False' -or $runtime -notcontains 'movementLeakFrames=0'){throw '运行版本、故障或输入隔离门禁失败。'}
-Add-Type -Path (Join-Path $root 'src/Localization.cs')
-$values=@{};foreach($line in $runtime){$parts=$line.Split('=',2);if($parts.Length -eq 2){$values[$parts[0]]=$parts[1]}}
-$expected=if([KingdomAdvisor.Localization]::IsEnglish([int]$values.languagePreference,$values.languageCode,'')){'en'}else{'zh-CN'}
-if($values.displayLanguage -ne $expected){throw '语言解析与运行时显示不一致，或诊断预览未结束。'}
-if($values.configuredSpeed -eq '1' -and $values.actualTimeScale -ne '1'){throw '正常速度配置与游戏倍率不一致。'}
+& $pwsh -NoProfile -File (Join-Path $root 'test-release-runtime.ps1') -SelfTest
+if($LASTEXITCODE -ne 0){throw '实机门禁自检失败。'}
+& $pwsh -NoProfile -File (Join-Path $root 'test-release-runtime.ps1') -GamePath $GamePath
+if($LASTEXITCODE -ne 0){throw '正式版实机证据门禁失败。'}
 & $pwsh -NoProfile -File (Join-Path $root 'test-catalog-native.ps1') -Census (Join-Path $GamePath 'BepInEx/config/KingdomAdvisor/object-census.tsv')
 if($LASTEXITCODE -ne 0){throw '场景分类清单门禁失败。'}
 '发布门禁通过；远端源码与项目身份必须在上传前另行验证。'

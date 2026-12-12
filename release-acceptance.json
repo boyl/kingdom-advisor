@@ -41,9 +41,12 @@
     "evidence": "docs/acceptance/evidence/release-0619/release-runtime.txt",
     "formalDifference": "相对已合入 HUD 优化的 0.6.19-preview.2 本地构建，仅 src/Plugin.cs 版本号变化。",
     "candidateBenchmark": "docs/acceptance/evidence/release-0619/README.md",
-    "status": "0.6.19 Menu, faulted=False, movementLeakFrames=0",
+    "status": "0.6.19 Playing, 1 local player, 116 points, faulted=False, movementLeakFrames=0, configuredSpeed=2, actualTimeScale=2",
     "preservedConfigValues": 54,
-    "updatedConfigValues": []
+    "updatedConfigValues": [],
+    "startedUtc": "2026-12-12T10:46:57.2360245Z",
+    "expectedSpeed": 2,
+    "configValuesHash": "F1351BAFFF11B2D7D0A9A1D6CBBD7EAE899853104B6078BCC9BE315BFA64D345"
   },
   "unverified": [
     "未在本机逐项验证所有 DLC、神器战斗或双机联机。离线绘制调用对照无法推算实机帧率提升。"
