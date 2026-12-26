@@ -555,6 +555,23 @@ namespace KingdomAdvisor
         public float MapX(bool nearby)=>nearby&&Local&&float.IsFinite(NearbyX)?NearbyX:X;
         public readonly Dictionary<int,int> Resources=new Dictionary<int,int>();
         public float ViewX,ViewY,ViewW=1,ViewH=1;
+        // 两名本机玩家共用镜头或分屏过渡时，可能同时拿到全屏矩形。
+        // 只调整顾问的显示与输入坐标，保留原生非重叠视口和单人全屏回退。
+        internal static void SeparateLocalViews(PlayerInfo first,PlayerInfo second)
+        {
+            if(!first.Local||!second.Local||
+               first.ViewX+first.ViewW<=second.ViewX||second.ViewX+second.ViewW<=first.ViewX||
+               first.ViewY+first.ViewH<=second.ViewY||second.ViewY+second.ViewH<=first.ViewY)return;
+            float dx=second.ViewX+second.ViewW/2-(first.ViewX+first.ViewW/2);
+            float dy=second.ViewY+second.ViewH/2-(first.ViewY+first.ViewH/2);
+            bool vertical=Math.Abs(dy)>Math.Abs(dx);
+            first.ViewW=second.ViewW=vertical?1f:.5f;
+            first.ViewH=second.ViewH=vertical?.5f:1f;
+            first.ViewX=!vertical&&dx<0 ? .5f : 0;
+            second.ViewX=!vertical&&dx>=0 ? .5f : 0;
+            first.ViewY=vertical&&dy<0 ? .5f : 0;
+            second.ViewY=vertical&&dy>=0 ? .5f : 0;
+        }
         public float RoadFraction=float.NaN;
         public string Mount="",Ability="",MountState="";
         public int BagTotal,BagCapacity;public float Stamina,Fed; public TargetInfo Target;

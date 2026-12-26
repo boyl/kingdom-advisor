@@ -35,3 +35,18 @@ $table | Export-Csv -LiteralPath (Join-Path $live 'table.csv') -NoTypeInformatio
 `map95` 是同帧顶部地图绘制累计耗时的 P95，`frame95` 是整帧间隔的 P95，均用毫秒和最近秩法计算。`builds` 为重新分组并测量地名的完整构建次数，复用地名后更新几何的耗时计入 mapMs。附近骑行另列角色实际移动的相邻帧对数 `movingPairs`、其中视野左边界发生变化的百分比 `leftChangePct` 和非零变化绝对值的 P95 `leftStep95`（游戏坐标单位）。这些指标用于同档对照，不设额外通过阈值。
 
 针对附近骑行时的断续跟随，可从仓库根目录执行 `./test-nearby-follow.ps1 -Root $live`。该脚本先跑上述完整核验，再要求两段附近骑行分别有至少 120 对移动帧，视野变化率至少 90%，非零步长 P95 小于 0.25 个世界单位，完整地名构建次数少于帧数。适用于相同路线、2 倍速且骑行范围不贴岛边的测试档。可用[一次性驱动](../driver/README.md)进入已有单人测试档。
+
+## 可选的双人钱袋与跨天检查
+
+在已备份、接近换日的单人测试档上，给构建命令增加 `-CheckCoopAndDay`，再按原流程启动、恢复和检查。使用顾问面板开启、默认位置、正常字号的配置，保留足够的 HUD 空间。
+
+~~~powershell
+./tools/acceptance/map/build-trial.ps1 -OutputRoot $trial -CheckCoopAndDay
+# 完成前台运行并恢复原插件后
+./test-nearby-follow.ps1 -Root $live
+./tools/acceptance/map/check-coop-day.ps1 -Root $live
+~~~
+
+试验插件只在内存中切换到“本次探索”。前 6 秒给绘制函数传入两份模拟余额 1234 和 5678，覆盖共享全屏、P1 在右且 P2 镜头缺失、原生左右分屏。不会添加角色或修改真实钱袋。wallet.csv 记录重绘时两个数字的屏幕矩形，检查归属、相交、越界与有效帧数。该检查不代替真人本地双人实测。
+
+visit.csv 和 visible.csv 来自单人存档的真实探索区间及显示的地图点。要求运行跨日、同一座岛、已探索范围不回缩，换日前后能看到距角色 15 单位以外的已探索地点，未探索点不可见。未跨天或未达到观察条件时脚本会拒绝，不能把单纯骑行通过当作跨天通过。

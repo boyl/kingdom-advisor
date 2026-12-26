@@ -17,7 +17,7 @@ namespace KingdomAdvisor
     [BepInPlugin("local.kingdom.advisor","王国顾问 Kingdom Advisor",Version)]
     public sealed class Plugin : BasePlugin
     {
-        public const string Version="0.6.20";
+        public const string Version="0.6.21";
         internal static Plugin Instance;
         internal Settings Settings;
         public override void Load()
@@ -393,7 +393,10 @@ namespace KingdomAdvisor
             if(circuit.Blocked)return;
             if(!circuit.Run(read))Plugin.Instance.Log.LogWarning("Optional read failed: "+channel+" attempt="+circuit.Failures+" blocked="+circuit.Blocked+" "+circuit.Error);
         }
-        private int lastIsland=-1,lastSeed=int.MinValue;
+        private int lastIsland=-1,lastKingdom;
+        private int? lastSeed;
+        private string lastCampaign="";
+        private bool lastClient;
         private Component[] detailBuildings=Array.Empty<Component>(),specialBuildings=Array.Empty<Component>();private float nextBuildingScan;
         private readonly PerformanceScanCycle<Component> buildingScan=new PerformanceScanCycle<Component>(NativeStructureReader.DiscoveryTypes.Length+3,2);
         private string buildingScanContext="";
@@ -511,19 +514,33 @@ namespace KingdomAdvisor
         public void ReadWorld()
         {
             var m=GetManagers();
-            if(!m||!m.game||!m.kingdom){State=new Snapshot();lastIsland=-1;return;}
+            if(!m||!m.game||!m.kingdom){State=new Snapshot();return;}
             var game=m.game;
-            var context=m.kingdom.GetInstanceID()+":"+game.currentLand+":"+game.state;
-            if(context!=readContext){readContext=context;ResetOptionalReads();Explored.Clear();detailBuildings=specialBuildings=Array.Empty<Component>();nextBuildingScan=0;clientEnemies=Array.Empty<Enemy>();nextClientEnemyScan=0;}
+            int kingdomId=m.kingdom.GetInstanceID();
+            var context=kingdomId+":"+game.currentLand+":"+game.state;
+            if(context!=readContext){readContext=context;ResetOptionalReads();detailBuildings=specialBuildings=Array.Empty<Component>();nextBuildingScan=0;clientEnemies=Array.Empty<Enemy>();nextClientEnemyScan=0;}
             bool playable=game.state==Game.State.Playing||game.state==Game.State.NetworkClientPlaying;
             var s=new Snapshot{Playing=playable,State=game.state.ToString(),Island=game.currentLand+1,Online=NetworkBigBoss.IsOnline};
             if(!playable){State=s;return;}
             if(Level.isGenerating){State=s;State.Playing=false;return;}
-            if(lastIsland!=s.Island||(m.level&&lastSeed!=m.level.cachedCurrentLevelSeed))
-            {Explored.Clear();lastIsland=s.Island;lastSeed=m.level?m.level.cachedCurrentLevelSeed:0;}
+
             // 基础游玩状态先发布，可选世界详情异常不能阻止后续玩家及界面读取。
             State=s;
             ReadOptional("world",()=>ReadWorldDetails(m,s));
+
+            // 探索历史与场景缓存分开。短暂切换状态不清空，身份未知时用王国实例隔离。
+            int? seed=m.level?m.level.cachedCurrentLevelSeed:null;
+            bool client=game.state==Game.State.NetworkClientPlaying;
+            bool knownCampaign=lastCampaign.Length>0&&s.CampaignKey.Length>0;
+            if(lastIsland!=s.Island||lastClient!=client||
+               (seed.HasValue&&lastSeed.HasValue&&seed!=lastSeed)||
+               (knownCampaign?lastCampaign!=s.CampaignKey:lastKingdom!=kingdomId))
+            {
+                Explored.Clear();lastSeed=null;lastCampaign="";
+            }
+            lastIsland=s.Island;lastKingdom=kingdomId;lastClient=client;
+            if(seed.HasValue)lastSeed=seed;
+            if(s.CampaignKey.Length>0)lastCampaign=s.CampaignKey;
         }
         public void WriteCensus(string path)=>ReadOptional("census",()=>{
             string[] lines;
@@ -742,6 +759,7 @@ namespace KingdomAdvisor
             if(cam){var rect=cam.rect;if(cam.isActiveAndEnabled&&rect.width>0&&rect.height>0){info.ViewX=rect.x;info.ViewY=rect.y;info.ViewW=rect.width;info.ViewH=rect.height;}}
             if(!info.Local){info.ViewX=0;info.ViewY=0;info.ViewW=1;info.ViewH=1;}
             State.Players.Add(info);
+            if(State.Players.Count==2)PlayerInfo.SeparateLocalViews(State.Players[0],info);
             // 远端只提供地图位置，不查询其本机输入、钱袋或附近交互条件。
             if(!info.Local)return;
             if(cam&&cam.isActiveAndEnabled)ReadOptional("road-"+info.Id,()=>{

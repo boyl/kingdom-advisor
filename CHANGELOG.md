@@ -1,3 +1,27 @@
+# 王国顾问 0.6.21 / Kingdom Advisor 0.6.21
+
+0.6.21 修复本地双人共用画面或切换分屏时，P1 和 P2 的钱袋数字叠在一起的问题。选择“本次探索”时，同一战役、同一岛屿的已探索范围会在换日、暂停和短暂加载后保留。换存档或换岛后重新计算，不写入游戏存档。
+
+已有可用前置的玩家下载 **ModOnly** 即可。保存并退出游戏，备份原插件和配置。GitHub 包需安装 PowerShell 7，解压后双击 `INSTALL.cmd`，Nexus 包按说明手动复制。首次安装可用 **Complete**，前置与上一版相同，不含旧预览版针对特定游戏版本的神器 Runtime 补丁。
+
+可选的[地图与菜单验收工具](https://github.com/boyl/kingdom-advisor/tree/v0.6.21/tools/acceptance)单独放在 GitHub，玩家安装包不含这些工具。
+
+部分 DLC 内容尚未逐项实测，双机联机与神器战斗的实测覆盖仍有限，原有神器战斗闪退仍可能发生。
+
+[中文说明与回退方法](https://github.com/boyl/kingdom-advisor/blob/v0.6.21/README.md) · [Nexus 手动安装与目录示意](https://github.com/boyl/kingdom-advisor/blob/v0.6.21/distribution/nexus/README.zh-CN.md)
+
+## English
+
+In local co-op, wallet counters stay separate when players share a camera or switch to split screen. “Explored this visit” keeps discovered areas through day changes, pauses and brief loading transitions on the same island. Changing saves or islands starts a new range. The mod keeps this information in memory.
+
+Choose **ModOnly** if your loader already works. Save, quit and back up your plugin and settings. GitHub packages require PowerShell 7. Extract the ZIP and double-click `INSTALL.cmd`. For Nexus packages, follow the manual installation guide. For a first installation, **Complete** uses the same loader as the previous release and excludes the preview runtime patch for specific game builds.
+
+The optional [map and menu test tools on GitHub](https://github.com/boyl/kingdom-advisor/tree/v0.6.21/tools/acceptance) are available separately from the player packages.
+
+Some DLC entries still lack in-game testing. Testing of two-machine multiplayer and artifact combat remains limited. Previously reported crashes during artifact combat may still occur.
+
+[English guide and rollback](https://github.com/boyl/kingdom-advisor/blob/v0.6.21/README.en.md) · [Nexus manual installation and layout](https://github.com/boyl/kingdom-advisor/blob/v0.6.21/distribution/nexus/README.en.md)
+
 # 王国顾问 0.6.20 / Kingdom Advisor 0.6.20
 
 0.6.20 修复了骑行时“附近”地图断续跳动的问题。旧版约每 0.1 秒更新一次跟随位置，现在地图每帧单独读取本地玩家的横坐标。全岛视图、选中地标时的定位、岛屿边缘的显示范围和游戏逻辑保持不变。

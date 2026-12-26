@@ -1,14 +1,14 @@
 [![Downloads](https://img.shields.io/github/downloads/boyl/kingdom-advisor/total?label=Downloads&color=blue)](https://github.com/boyl/kingdom-advisor/releases) [![Stars](https://img.shields.io/github/stars/boyl/kingdom-advisor?label=Stars)](https://github.com/boyl/kingdom-advisor/stargazers) [![Latest Release](https://img.shields.io/github/v/release/boyl/kingdom-advisor?label=Release)](https://github.com/boyl/kingdom-advisor/releases/latest) [![License](https://img.shields.io/github/license/boyl/kingdom-advisor?label=License)](https://github.com/boyl/kingdom-advisor/blob/HEAD/LICENSE)
 
-# 王国顾问 Kingdom Advisor 0.6.20
+# 王国顾问 Kingdom Advisor 0.6.21
 
 [English](README.en.md) · [更新日志](CHANGELOG.md) · [GitHub Releases](https://github.com/boyl/kingdom-advisor/releases) · [Nexus Mods](https://www.nexusmods.com/kingdomtwocrowns/mods/43?tab=files)
 
 《王国：两位君主》的游戏内辅助 Mod。顶部地图显示地点和敌群，左下角显示资源、人口、科技、坐骑和昼夜进度。靠近建筑可查看费用、库存与升级条件。**F6 打开设置，F7 打开图鉴，F4 显示或收起界面。**
 
-## 0.6.20 更新
+## 0.6.21 更新
 
-修复了骑行时“附近”地图断续跳动的问题。旧版约每 0.1 秒更新一次跟随位置，现在地图每帧单独读取本地玩家的横坐标。全岛视图、选中地标时的定位、岛屿边缘的显示范围和游戏逻辑保持不变。
+修复本地双人共用画面或切换分屏时，P1 和 P2 的钱袋数字叠在一起的问题。选择“本次探索”时，同一战役、同一岛屿的已探索范围会在换日、暂停和短暂加载后保留。换存档或换岛后重新计算，不写入游戏存档。
 
 如需自行复测，请参阅 GitHub 仓库中的[地图验收说明](tools/acceptance/map/README.md)。这些工具仅供开发者选用，玩家安装包不包含它们。
 
@@ -22,10 +22,10 @@
 
 适用于 Windows x64 版游戏，需要 BepInEx 6 Unity IL2CPP。只选一个包。GitHub 的 Source code 压缩包用于查看源码。
 
-| 安装场景 | [GitHub 0.6.20](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.20) | Nexus 手动版 |
+| 安装场景 | [GitHub 0.6.21](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.21) | Nexus 手动版 |
 |---|---|---|
-| 已有正常工作的前置，只更新顾问 | `KingdomAdvisor-0.6.20-ModOnly.zip` · [说明](distribution/README.ModOnly.md) | `ModOnly-Manual` |
-| 首次安装或需要整套更换前置 | `KingdomAdvisor-0.6.20-Complete.zip` · [说明](distribution/README.Complete.md) | `Complete-Manual` |
+| 已有正常工作的前置，只更新顾问 | `KingdomAdvisor-0.6.21-ModOnly.zip` · [说明](distribution/README.ModOnly.md) | `ModOnly-Manual` |
+| 首次安装或需要整套更换前置 | `KingdomAdvisor-0.6.21-Complete.zip` · [说明](distribution/README.Complete.md) | `Complete-Manual` |
 
 **Complete** 沿用 0.6.18 的修订版 BepInEx 6.0.0-be.788，修订了 `LibCpp2IL.dll` 和 `Cpp2IL.Core.dll`，用于处理首次生成程序集时的 `AndroidManager / RawPropertyType` 错误。[前置兼容性记录](docs/acceptance/bepinex-738-compatibility.md)
 
@@ -82,6 +82,6 @@ Kingdom Two Crowns/
 
 - 配置文件为 `BepInEx/config/local.kingdom.advisor.cfg`，升级沿用原配置键和已保存的选项。
 - 岛屿记录和诊断位于 `BepInEx/config/KingdomAdvisor/`。进入游戏时自动保存首张截图，按 F9 可再次截图。
-- 若界面没有出现，先按 F4，再检查 `BepInEx/LogOutput.log` 中是否有 `Kingdom Advisor 0.6.20 loaded`。反馈问题时请附游戏版本、使用的安装包、复现步骤和已去除个人信息的相关日志。
+- 若界面没有出现，先按 F4，再检查 `BepInEx/LogOutput.log` 中是否有 `Kingdom Advisor 0.6.21 loaded`。反馈问题时请附游戏版本、使用的安装包、复现步骤和已去除个人信息的相关日志。
 
 [MIT 许可证](LICENSE) · [第三方说明](distribution/THIRD-PARTY-NOTICES.md)

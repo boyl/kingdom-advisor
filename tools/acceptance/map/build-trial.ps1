@@ -3,7 +3,8 @@
 param(
     [Parameter(Mandatory)][string]$OutputRoot,
     [string]$GamePath,
-    [string]$InteropPath
+    [string]$InteropPath,
+    [switch]$CheckCoopAndDay
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../../..')).Path
@@ -48,6 +49,12 @@ $plugin = Set-TrialAnchor $plugin 'Plugin.Instance.Log.LogError("Read failure:' 
 $plugin = Set-TrialAnchor $plugin 'Plugin.Instance.Log.LogError("Rendering stopped:' 'MapTrial.Pause(); Plugin.Instance.Log.LogError("Rendering stopped:'
 $plugin = Set-TrialAnchor $plugin 'private bool captureUnavailable;' 'private bool captureUnavailable=true;'
 $plugin = Set-TrialAnchor $plugin 'Paths.ConfigPath,"KingdomAdvisor"' 'MapTrial.Folder,"diagnostics"' 7
+if ($CheckCoopAndDay) {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'CoopDayProbe.cs') -Destination $src
+    $plugin = Set-TrialAnchor $plugin 'Instance=this;Settings=new Settings(Config);' 'Instance=this;Config.SaveOnConfigSet=false;Settings=new Settings(Config);Settings.FullMap.Value=false;'
+    $plugin = Set-TrialAnchor $plugin 'view.Draw(reader.State);' 'view.Draw(CoopDayProbe.Display(reader.State));'
+    $plugin = Set-TrialAnchor $plugin 'reader.ReadPlayers();reader.ReadEnemies();' 'reader.ReadPlayers();reader.ReadEnemies();CoopDayProbe.Visit(reader.State);'
+}
 [IO.File]::WriteAllText($pluginPath, $plugin)
 
 $viewPath = Join-Path $src 'View.cs'
@@ -61,6 +68,10 @@ $view = Set-TrialAnchor $view 'layout=PreparedMapLayout.Build(' 'long trialLayou
 $store = 'cache.Layout.Store(projection,s.ExploredRanges,layout);'
 $view = Set-TrialAnchor $view $store ($store+'MapTrial.BuildTicks+=System.Diagnostics.Stopwatch.GetTimestamp()-trialLayout;MapTrial.Builds++;')
 $view = Set-TrialAnchor $view 'var points=layout.Points;' 'MapTrial.Shown=layout.Placements.Count;var points=layout.Points;'
+if ($CheckCoopAndDay) {
+    $view = Set-TrialAnchor $view 'GUI.Label(area,content,style);' 'GUI.Label(area,content,style);CoopDayProbe.Label(guiPlayer,guiOrigin,area,content);'
+    $view = Set-TrialAnchor $view 'MapTrial.Shown=layout.Placements.Count;' 'MapTrial.Shown=layout.Placements.Count;if(repaint)CoopDayProbe.Map(s,layout);'
+}
 [IO.File]::WriteAllText($viewPath, $view)
 
 & (Join-Path $out 'build.ps1') -GamePath $GamePath -InteropPath $InteropPath

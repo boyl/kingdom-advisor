@@ -1,9 +1,9 @@
 {
-  "version": "0.6.20",
-  "releaseAuthorization": "2026-12-12 用户授权实机验收通过后直接发布正式版 0.6.20，并在 GitHub 同步可选前台验收脚本和 AGENTS.md。",
-  "userAcceptance": "用户明确委托前台验收并同意通过后发布。修复后的地图与菜单由脚本实机复测，正式版另行完成前台键盘操作，未声称用户本人已目测新版。",
-  "acceptedCandidateHash": "0DC0B00C21D3BBD6984D2C459A56D0B66B1F3CD9031A76BFB21461F3D97E998B",
-  "dllHash": "0DC0B00C21D3BBD6984D2C459A56D0B66B1F3CD9031A76BFB21461F3D97E998B",
+  "version": "0.6.21",
+  "releaseAuthorization": "2026-12-26 用户授权前台验收完毕后发布正式版。",
+  "userAcceptance": "用户委托执行验收并在完成后发布。跨天、地图、菜单和正式版键盘均在本机游戏中运行。双人部分使用模拟余额和视口，未由两名真人共同验收。",
+  "acceptedCandidateHash": "EE6EB506D853AFD8F5382C1FC03D6317388F5AECD35ED80344171C842C1C11E4",
+  "dllHash": "EE6EB506D853AFD8F5382C1FC03D6317388F5AECD35ED80344171C842C1C11E4",
   "sourceHashes": {
     "src/AssistModel.cs": "A3B8E29D0C946AD3DBE414E89E21CADD287C3D23D7C6AFE2D01B2FA561292150",
     "src/CatalogPresentation.cs": "14B860A7C02046C92CF0E62521F27B8E986EE19A1DC9FB875B204489064955D1",
@@ -20,7 +20,7 @@
     "src/MapPresentation.cs": "98F2A13117ECEA451490644DDDCD54A51EEB1B79CE5D8C829A4E4445CFD6C2DC",
     "src/MapRenderCache.cs": "7A2F5B3E654B81FFC4C171F389A6FAB6767F2F02597C33178054ECDB12D18B80",
     "src/MenuState.cs": "05C5A0136AA61B6A23CC59F51DB3041211120BFE5705C0C6ED30811710B099D7",
-    "src/Model.cs": "26C2A1EC6696E65DEDBB1327A70E688AF6B0EE8F2D00485D06F161D9005BE3E1",
+    "src/Model.cs": "FBCB4B5887526D405AA3A03FA8745AD4F061BEADB13D15C2621A961DD2B6DC10",
     "src/NativeClockReader.cs": "190D7D6255572E4C94490703B76FB72D6D0B8DD9B412DD1C2236C45DB34C5AB7",
     "src/NativeCombatReader.cs": "894DA2AA2B05BD7B3FB8C73D6C75291A072DAD571FD69ABD916D6007BA4BB8E6",
     "src/NativeObjectAccess.cs": "7FF97EE49890BEFF244D5D459CFDF13CC7D9257A00EC685F6C7EA064D96BB18A",
@@ -29,7 +29,7 @@
     "src/PadInput.cs": "84C798E6A72DE3F67D96EFA3DEBD7E3C0494553F395154343CE7BDD13AE20351",
     "src/PerformanceScanCycle.cs": "39D54D0BE3B52886D5CBECBFF177E4A126060842187FC338FF75DF38299EFA45",
     "src/PerformanceTrace.cs": "43D482E7637E1207452115BE4B44CBAD9B5D9B29837941D0F4DD46FA01B0B091",
-    "src/Plugin.cs": "80FE31E07DE1E235D4047E07B17D0313A52316A19571DCEC77F97A8580DD5ED7",
+    "src/Plugin.cs": "3ED737E757AF7A4E19A5A6AD2D22753CA6A31A1BE16B2CCC5888A55CB52E9020",
     "src/SeasonPresentation.cs": "7A935032863E0BE4EB8683EF9C3306CD11227BAB01C6699B46BA2F8600F5236A",
     "src/View.cs": "83FCD44E7F012BE2E6E57B03F14D8EDB6B7220A86BD54DCB306DDF211C470103"
   },
@@ -38,18 +38,18 @@
     "Nexus Mods"
   ],
   "runtime": {
-    "evidence": "docs/acceptance/evidence/release-0620/release-runtime.txt",
+    "evidence": "docs/acceptance/evidence/release-0621/release-runtime.txt",
     "formalDifference": "正式 DLL 即前台键盘短巡检所用制品。另行从同份源码构建地图与菜单验收副本，玩家包不含探针。",
-    "candidateBenchmark": "docs/acceptance/evidence/release-0620/README.md",
-    "status": "0.6.20 Playing, 1 local player, 116 points, faulted=False, movementLeakFrames=0, configuredSpeed=2, actualTimeScale=2",
+    "candidateBenchmark": "docs/acceptance/evidence/release-0621/README.md",
+    "status": "0.6.21 Playing, 1 local player, 116 points, faulted=False, movementLeakFrames=0, configuredSpeed=2, actualTimeScale=2",
     "preservedConfigValues": 54,
     "updatedConfigValues": [],
-    "startedUtc": "2026-12-12T11:16:53.0811132Z",
+    "startedUtc": "2026-12-26T06:45:00.9967512Z",
     "expectedSpeed": 2,
     "configValuesHash": "F1351BAFFF11B2D7D0A9A1D6CBBD7EAE899853104B6078BCC9BE315BFA64D345"
   },
   "unverified": [
-    "未覆盖全部 DLC、神器战斗、双机联机和实体手柄。本轮地图测量验证视野跟随连续性，未证实整帧提速。"
+    "未完成真人本地双人、实体手柄、双机联机、所有 DLC 与神器战斗实测。仅换日未在旧版模拟中复现重置，已修复可复现的状态切换清空问题。"
   ],
   "manual": {
     "releaseAuthorization": "passed",

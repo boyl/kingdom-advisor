@@ -7,6 +7,9 @@ $playerMethod=$source.Substring($start,$end-$start)
 $start=$source.IndexOf('private void ReadOptional(')
 $end=$source.IndexOf('private int lastIsland', $start)
 $optionalMethod=$source.Substring($start,$end-$start)
+$visitFields=$source.Substring($end,$source.IndexOf('private Component[] detailBuildings',$end)-$end)
+$start=$source.IndexOf('public void ReadPlayers()')
+$readPlayersMethod=$source.Substring($start,$source.IndexOf('private void ReadPlayer(',$start)-$start)
 $start=$source.IndexOf('public void ReadWorld()')
 $end=$source.IndexOf('public void WriteCensus(', $start)
 $worldMethod=$source.Substring($start,$end-$start)
@@ -30,9 +33,9 @@ public class Camera {public bool isActiveAndEnabled=true;public Rect rect=new Re
 public class TestLog {public int warnings;public void LogWarning(string message){warnings++;}}
 public class Plugin {public static Plugin Instance=new Plugin();public TestLog Log=new TestLog();}
 public class Component {} public class Enemy {}
-public class Kingdom {public int GetInstanceID()=>1;public static implicit operator bool(Kingdom k)=>k!=null;}
+public class Kingdom {public Player playerOne,playerTwo;public int instance=1;public int GetInstanceID()=>instance;public static implicit operator bool(Kingdom k)=>k!=null;}
 public class Level {public static bool isGenerating;public int cachedCurrentLevelSeed;public Collider GroundCollider;public static implicit operator bool(Level l)=>l!=null;}
-public class Game {public enum State{Playing,NetworkClientPlaying,Menu};public State state=State.NetworkClientPlaying;public int currentLand;public static implicit operator bool(Game g)=>g!=null;}
+public class Game {public Camera _mainCameraComponent,_secondCameraComponent;public enum State{Playing,NetworkClientPlaying,Menu,Loading,Quitting};public State state=State.NetworkClientPlaying;public int currentLand;public static implicit operator bool(Game g)=>g!=null;}
 public class Managers {public Game game=new Game();public Kingdom kingdom=new Kingdom();public Level level;public static implicit operator bool(Managers m)=>m!=null;}
 public class NetworkBigBoss {public static bool IsOnline=true;}
 namespace Rewired {public class Player {}}
@@ -57,11 +60,16 @@ public class WorldProbe {
  public Snapshot State=new Snapshot();public Managers managers=new Managers();public bool FailDetails=true;public int DetailCalls;
  readonly Dictionary<string,OptionalReadCircuit> optionalReads=new Dictionary<string,OptionalReadCircuit>();
  readonly Dictionary<int,Tuple<float,float>> Explored=new Dictionary<int,Tuple<float,float>>();
- public Enemy[] clientEnemies=Array.Empty<Enemy>();public float nextClientEnemyScan;string readContext="";int lastIsland=-1,lastSeed=int.MinValue;public Component[] detailBuildings=Array.Empty<Component>(),specialBuildings=Array.Empty<Component>();public float nextBuildingScan;
+ public Enemy[] clientEnemies=Array.Empty<Enemy>();public float nextClientEnemyScan;string readContext="";$visitFields public Component[] detailBuildings=Array.Empty<Component>(),specialBuildings=Array.Empty<Component>();public float nextBuildingScan;
  Managers GetManagers()=>managers;public void ResetOptionalReads()=>optionalReads.Clear();
  $optionalMethod
  $worldMethod
- void ReadWorldDetails(Managers m,Snapshot s){DetailCalls++;if(FailDetails)throw new NullReferenceException("模拟世界详情未同步");s.Day=12;}
+ $readPlayersMethod
+ $playerMethod
+ public int Day=12;public string Campaign="save-a";
+ void ReadPlayerDetails(Player p,PlayerInfo info){info.Coins=p.playerId==0?123:456;}
+ public void Tick(){ReadWorld();ReadPlayers();}
+ void ReadWorldDetails(Managers m,Snapshot s){DetailCalls++;if(FailDetails)throw new NullReferenceException("模拟世界详情未同步");s.Day=Day;s.CampaignKey=Campaign;}
 }
 }
 "@)
@@ -98,3 +106,88 @@ if(![Test.InputProbe]::Pass($actor) -or [Test.AdvisorBehaviour]::Active.Controll
 $actor.hasLocalAuthority=$true;if([Test.InputProbe]::Pass($actor)){throw '本机面板焦点未阻断本机玩法输入'}
 [Test.AdvisorBehaviour]::Active.InputAvailable=$false;if(![Test.InputProbe]::Pass($actor)){throw '插件故障后未释放玩法输入'}
 '通过：生产输入挂钩保留远端输入、本机焦点阻断与故障后放行。'
+
+# 在同一个读取器内交替执行正式 ReadWorld、ReadPlayers 和 ReadPlayer，保留各轮探索区间。
+function New-LocalPairProbe {
+    $pair=[Test.WorldProbe]::new()
+    $pair.FailDetails=$false
+    $pair.managers.game.state=[Test.Game+State]::Playing
+    $pair.managers.level=[Test.Level]@{cachedCurrentLevelSeed=47}
+    $pair.managers.kingdom.playerOne=[Test.Player]@{playerId=0;hasLocalAuthority=$true}
+    $pair.managers.kingdom.playerTwo=[Test.Player]@{playerId=1;hasLocalAuthority=$true}
+    $pair.managers.kingdom.playerOne.transform.x=-90
+    $pair.managers.kingdom.playerTwo.transform.x=90
+    $pair.managers.game._mainCameraComponent=[Test.Camera]::new()
+    $pair.managers.game._secondCameraComponent=[Test.Camera]::new()
+    $pair
+}
+function Assert-SeparateViews($pair,[string]$name){
+    $pair.Tick()
+    $p,$q=$pair.State.Players
+    if($pair.State.Players.Count -ne 2 -or $p.Coins -ne 123 -or $q.Coins -ne 456){throw "$name 钱袋归属错误"}
+    foreach($v in $p,$q){
+        if($v.ViewW -le 0 -or $v.ViewH -le 0 -or $v.ViewX -lt 0 -or $v.ViewY -lt 0 -or $v.ViewX+$v.ViewW -gt 1 -or $v.ViewY+$v.ViewH -gt 1){throw "$name 视口越界"}
+    }
+    if($p.ViewX -lt $q.ViewX+$q.ViewW -and $q.ViewX -lt $p.ViewX+$p.ViewW -and $p.ViewY -lt $q.ViewY+$q.ViewH -and $q.ViewY -lt $p.ViewY+$p.ViewH){throw "$name P1、P2 HUD 视口重叠"}
+}
+[Test.NetworkBigBoss]::IsOnline=$false
+$problems=[Collections.Generic.List[string]]::new()
+$pair=New-LocalPairProbe
+try{Assert-SeparateViews $pair '共享全屏'}catch{$problems.Add($_.Exception.Message)}
+$pair.managers.game._secondCameraComponent.isActiveAndEnabled=$false
+try{Assert-SeparateViews $pair '第二台相机停用'}catch{$problems.Add($_.Exception.Message)}
+$pair.managers.game._secondCameraComponent=$null
+try{Assert-SeparateViews $pair '第二台相机缺失'}catch{$problems.Add($_.Exception.Message)}
+$pair=New-LocalPairProbe
+$game=$pair.managers.game
+$game._mainCameraComponent.rect=[Test.Rect]@{x=.5;width=.5}
+$game._secondCameraComponent.isActiveAndEnabled=$false
+Assert-SeparateViews $pair '右屏与缺失视口'
+if($pair.State.Players[0].ViewX -ne .5 -or $pair.State.Players[1].ViewX -ne 0){throw '右屏归属颠倒'}
+$game._secondCameraComponent.isActiveAndEnabled=$true
+$game._mainCameraComponent.rect=[Test.Rect]@{y=.375;height=.625}
+$game._secondCameraComponent.rect=[Test.Rect]@{height=.375}
+Assert-SeparateViews $pair '原生不等高分屏'
+if($pair.State.Players[0].ViewH -ne .625 -or $pair.State.Players[1].ViewH -ne .375){throw '有效分屏不应被重新分配'}
+$game._mainCameraComponent.rect=[Test.Rect]@{y=.25;height=.75}
+$game._secondCameraComponent.rect=[Test.Rect]@{height=.75}
+Assert-SeparateViews $pair '上下分屏过渡'
+if($pair.State.Players[0].ViewY -ne .5 -or $pair.State.Players[1].ViewY -ne 0){throw '上下归属颠倒'}
+$game._mainCameraComponent.rect=[Test.Rect]::new()
+$game._secondCameraComponent.rect=[Test.Rect]::new()
+$pair.managers.kingdom.playerOne.hasLocalAuthority=$false
+$pair.Tick()
+if($pair.State.Players[1].ViewW -ne 1 -or $pair.State.Players[1].ViewH -ne 1){throw '远端角色错误占用本地二号玩家的视口'}
+$pair.managers.kingdom.playerOne.hasLocalAuthority=$true
+$pair.managers.kingdom.playerTwo.gameObject.activeInHierarchy=$false
+$pair.Tick()
+if($pair.State.Players.Count -ne 1 -or $pair.State.Players[0].ViewW -ne 1){throw '第二个角色离开后没有恢复全屏'}
+foreach($change in '换日','菜单','加载','相机切换','管理器暂缺','种子暂缺','王国重建','换档','换岛','换种子','未知战役换实例','切换加入者'){
+    $pair=New-LocalPairProbe
+    $pair.Tick()
+    $m=$pair.managers
+    $m.kingdom.playerOne.transform.x=-10
+    $m.kingdom.playerTwo.transform.x=10
+    $pair.Day++
+    switch($change){
+        '菜单' {$m.game.state=[Test.Game+State]::Menu;$pair.Tick();$m.game.state=[Test.Game+State]::Playing}
+        '加载' {$m.game.state=[Test.Game+State]::Loading;$pair.Tick();$m.game.state=[Test.Game+State]::Playing}
+        '相机切换' {$m.game._secondCameraComponent=$null}
+        '管理器暂缺' {$pair.managers=$null;$pair.Tick();$pair.managers=$m}
+        '王国重建' {$m.kingdom.instance++}
+        '种子暂缺' {$level=$m.level;$m.level=$null;$pair.Tick();$m.level=$level}
+        '换档' {$pair.Campaign='save-b'}
+        '未知战役换实例' {$pair.Campaign='';$m.kingdom.instance++}
+        '切换加入者' {$m.game.state=[Test.Game+State]::NetworkClientPlaying}
+        '换岛' {$m.game.currentLand++}
+        '换种子' {$m.level.cachedCurrentLevelSeed++}
+    }
+    $pair.Tick()
+    $ranges=$pair.State.ExploredRanges
+    $reset=$change -in '换档','换岛','换种子','未知战役换实例','切换加入者'
+    $left=if($reset){-25}else{-105}
+    $right=if($reset){25}else{105}
+    if($ranges.Count -ne 2 -or $ranges[0].Item1 -ne $left -or $ranges[1].Item2 -ne $right){$problems.Add("$change 探索范围不符，实际 $($ranges[0].Item1) 到 $($ranges[1].Item2)")}
+}
+if($problems.Count){throw ($problems -join " / ")}
+'通过：本地双人钱袋归属与视口隔离、换日和短暂状态切换保留探索、战役与岛屿隔离。'

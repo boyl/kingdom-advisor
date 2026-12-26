@@ -1,12 +1,12 @@
-# Kingdom Advisor 0.6.20
+# Kingdom Advisor 0.6.21
 
 [简体中文](README.md) · [Changelog](CHANGELOG.md) · [GitHub Releases](https://github.com/boyl/kingdom-advisor/releases) · [Nexus Mods](https://www.nexusmods.com/kingdomtwocrowns/mods/43?tab=files)
 
 An in-game overlay for Kingdom Two Crowns. The map shows locations and enemy groups. The advisor tracks resources, population, technology, mount status and the day/night cycle. Approach a building to see costs, stock and upgrade requirements. **Press F6 for settings, F7 for the catalog or F4 to toggle the HUD.**
 
-## What's new in 0.6.20
+## What's new in 0.6.21
 
-Version 0.6.20 fixes jerky scrolling in the Nearby map while riding. The map now reads the local player's horizontal position each frame, up from about ten updates per second. Full Island view, landmark focus, map boundaries and gameplay are unchanged.
+In local co-op, wallet counters stay separate when players share a camera or switch to split screen. “Explored this visit” keeps discovered areas through day changes, pauses and brief loading transitions on the same island. Changing saves or islands starts a new range. The mod keeps this information in memory.
 
 Developers can use the optional [map test tools](tools/acceptance/map/README.md) in the GitHub repository. The installation packages exclude these tools.
 
@@ -20,10 +20,10 @@ Developers can use the optional [map test tools](tools/acceptance/map/README.md)
 
 The Windows x64 game requires BepInEx 6 for Unity IL2CPP. GitHub's automatic Source code archives are for development.
 
-| Situation | [GitHub 0.6.20](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.20) | Nexus manual package |
+| Situation | [GitHub 0.6.21](https://github.com/boyl/kingdom-advisor/releases/tag/v0.6.21) | Nexus manual package |
 |---|---|---|
-| Working loader, updating only the mod | `KingdomAdvisor-0.6.20-ModOnly.zip` · [Guide](distribution/README.ModOnly.en.md) | `ModOnly-Manual` |
-| First installation or full loader replacement | `KingdomAdvisor-0.6.20-Complete.zip` · [Guide](distribution/README.Complete.en.md) | `Complete-Manual` |
+| Working loader, updating only the mod | `KingdomAdvisor-0.6.21-ModOnly.zip` · [Guide](distribution/README.ModOnly.en.md) | `ModOnly-Manual` |
+| First installation or full loader replacement | `KingdomAdvisor-0.6.21-Complete.zip` · [Guide](distribution/README.Complete.en.md) | `Complete-Manual` |
 
 **Complete** uses the modified BepInEx 6.0.0-be.788 distribution from 0.6.18. Changes to `LibCpp2IL.dll` and `Cpp2IL.Core.dll` address `AndroidManager / RawPropertyType` errors during initial assembly generation. See the [loader compatibility record](docs/acceptance/bepinex-738-compatibility.md).
 
@@ -80,6 +80,6 @@ The mod compiled against both the earlier game interfaces and those from Unity 6
 
 - Settings are stored in `BepInEx/config/local.kingdom.advisor.cfg`. Upgrades retain the existing keys and saved options.
 - The journal and diagnostics are in `BepInEx/config/KingdomAdvisor/`. The mod saves an initial gameplay screenshot. Press F9 for another.
-- If the overlay is missing, try F4 and check `BepInEx/LogOutput.log` for `Kingdom Advisor 0.6.20 loaded`. When reporting an issue, include the game version, package name, steps to reproduce and relevant log lines with personal information removed.
+- If the overlay is missing, try F4 and check `BepInEx/LogOutput.log` for `Kingdom Advisor 0.6.21 loaded`. When reporting an issue, include the game version, package name, steps to reproduce and relevant log lines with personal information removed.
 
 [MIT license](LICENSE) · [Third-party notices](distribution/THIRD-PARTY-NOTICES.md)

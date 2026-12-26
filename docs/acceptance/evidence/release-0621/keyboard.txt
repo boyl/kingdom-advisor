@@ -1,0 +1,9 @@
+2026-12-26T06:45:31.6618421Z playing points=114 day=199 focus=True
+2026-12-26T06:45:31.6620113Z focus=True visible=True open=False tab=0 device=键鼠
+2026-12-26T06:45:38.9401010Z focus=True visible=True open=True tab=2 device=键鼠
+2026-12-26T06:45:43.4590354Z focus=True visible=True open=False tab=2 device=键鼠
+2026-12-26T06:45:47.4371141Z focus=True visible=True open=True tab=0 device=键鼠
+2026-12-26T06:45:50.8517826Z focus=True visible=True open=False tab=0 device=键鼠
+2026-12-26T06:45:54.9726987Z focus=True visible=False open=False tab=0 device=键鼠
+2026-12-26T06:45:58.6184235Z focus=True visible=True open=False tab=0 device=键鼠
+2026-12-26T06:46:01.7055772Z completed settings, close, catalog, close, hide, show
